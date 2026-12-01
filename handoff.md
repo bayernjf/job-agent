@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。完成一项改 `[x]`，并在“最近变更 / Recently shipped”留证据。
-> 最近同步：2026-11-19
+> 最近同步：2026-12-01
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -12,10 +12,10 @@
 | JA-02 | 真人投递一轮 | blocked | p1 | owner | 重新生成新票据再投（旧票据已出 7 天新鲜窗） | `handoff.md` | 2026-11-19 |
 | JA-03 | 生产告警 webhook | blocked | p1 | owner | 任一企业微信 / 飞书 / Slack 机器人地址 | `handoff.md` | 2026-11-19 |
 | JA-04 | 5 份脱敏简历 | blocked | p1 | owner | 放仓库外目录并告知路径；B1-a 抽净率 97.9% 已验证 | `handoff.md` | 2026-11-19 |
-| JA-05 | 备份成功路径验证 | blocked | p2 | owner | PG 协议层被中间盒选择性阻断；脚本已加重试与失败 marker | `handoff.md` | 2026-11-19 |
+| JA-05 | 备份成功路径验证 | blocked | p2 | owner | 11-28 定时运行再次失败（marker 在，exit 1 / 4 次尝试）；11-22 手动 6543 全量 dump + restore 校验成功，待 owner 选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串 | `~/000mycodes-backups/job-agent` + `handoff.md` 11-22/12-01 | 2026-12-01 |
 <!-- /tier:todos -->
 
-JobAgent 当前状态，截至 2026-10-31。
+JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端同步；最近一次有效备份 11-22，11-28 定时运行仍失败）。
 
 > 本文件只保留「项目当前状态 + 活跃任务 + 最近变更 + 文档索引」，是接手（人或 AI agent）的第一入口；**只写状态与结论，明细一律放进对应文档并在此给链接，不在本文件展开**。
 > 设计/结论全文放 [docs/](docs/)；缓做事项放 [docs/deferred-items.md](docs/deferred-items.md)；场景化导航见 [docs/README.md](docs/README.md)。
@@ -180,6 +180,7 @@ JobAgent 当前状态，截至 2026-10-31。
 > 剩余推进项**全部**卡外部条件 / 真人参与（CWS 开发者账号上架、2 条 awaiting_approval 真人最终提交、告警 webhook URL、5 份脱敏简历样本、旧备份清理授权——即「活跃待办」顶部🔔清单；~~J1–J8 人工 smoke~~ 已于 10-02~10-09 闭环、~~Workday 直渲染租户端到端~~ 已于 10-09/10 闭环、~~生产 `LLM_*`~~ 已于 10-09 配齐），详见「活跃待办」、[docs/待推进路线图-20261009.md](docs/待推进路线图-20261009.md) 与 [docs/deferred-items.md](docs/deferred-items.md)。**item166 已全部闭环**（含 P0-2 迁移 041、P0-3 SSRF 守卫、ESLint、shared 拆分、report helpers、scanOnce 长函数拆分 `05e0f1f`），本清单无在推进条目。
 
 ## 最近变更
+- 2026-12-01（**状态复核 + 补齐 11-18/11-19 未登记提交 + 备份最新态**，纯文档）：① **仓库**：`dev` 与远端同步（`git rev-list --count origin/dev..HEAD` = 0、`origin/main..HEAD` = 0），工作区干净；HEAD `d6b239b`（11-26 加 machine-readable todo register）。② **补记两笔产品外提交**：`c67aa58`（11-18）在 `pnpm.auditConfig.ignoreGhsas` 豁免无补丁的 picomatch ReDoS（GHSA-fc5q-39xc-vjpf；仅 devDependency 构建期链路，其余 high 仍阻断）；`8f92cd2`（11-19）给本地 Docker 报告镜像注入 `PUBLIC_API_BASE` 并把 `CORS_ALLOW_ORIGINS` 传给 API，修复跨源带凭据调用。③ **备份运维**：11-28 03:10 定时运行再次失败——`LAST-RUN-FAILED.txt` 记 exit 1、attempts 4（marker 仍在）；最近有效备份仍为 11-22 手动 6543 全量 dump（49M，restore 0 error、`job_postings` 24,600 行与线上一致）。周任务仍走 `backup-db-chunked.sh` + 5432；修法 (a) 会话串切 6543 / (b) chunked 换 6543 连接串，待 owner 拍板。
 - 2026-11-22（**周日生产库备份补跑成功：5432 session 池化口仍被 RST，改走 6543 事务池化口完成全量 custom-format dump 并做 restore 校验**，纯运维、零产品代码、未改任何脚本）：① **现状**：今日 03:10 由 `com.bayjf.jobagent.backup` 触发的自动运行 exit 1（`LAST-RUN-FAILED.txt` 记 startup packet 被 RST、4 次尝试）；03:17 手动复跑 `tools/backup-db.sh` 仍 exit 2。`.env` 的 `DATABASE_URL` 是 `aws-0-ap-northeast-1.pooler.supabase.com:5432` **session 串**（非 6543，符合脚本要求）；`nc` 测 5432/6543 **TCP 均可握手**，但 PG startup 包在 5432 被服务端关闭（显式 `sslmode=require` 同样失败）。② **关键发现**：**6543 事务池化口可用**（`psql "select 1"` 返回 ok ⇒ 项目存活、凭据有效，排除库故障与凭据过期）；直连域名 `db.lianzrtiddyxtoalpiby.supabase.co` 只有 **AAAA 记录（无 IPv4）**，本机无全局 IPv6 ⇒ 直连 5432 路径不可用。③ **执行**：`DATABASE_URL=<6543 串> bash tools/backup-db.sh` → 产出 **`backup-20261122-102222.dump`，50,811,561 B（49M）**于 `~/000mycodes-backups/job-agent/`（脚本默认目录，符合「备份统一放 000mycodes-backups 按项目分子目录」）；脚本按设计打印 6543 警告，dump 实际 RC=0；保留策略 7 份生效（当前目录 2 份：`backup-20261109-210847.dump` 274,082 B + 今日）。④ **校验**（临时 PG17 容器用完即删）：`pg_restore --no-owner -n public` 还原 **0 error**；`public.job_postings` **24,600 行**与线上 `count(*)` **完全相等**；public 表 30 个、索引 96 个与线上一致；TOC 70 条 `TABLE DATA` / 184 条 `TABLE`。⑤ **收尾**：按 `backup-db-launchd.sh` 语义（成功即清 marker）**删除已过期的 `LAST-RUN-FAILED.txt`**。⑥ **未解决/建议**：周任务默认仍走 `backup-db-chunked.sh` + 5432，只要 session 口（5432）不恢复，下次周日 03:00 仍会红。可选修法（需 owner 点头，本次未动）：(a) 把 `DATABASE_URL` 会话口径切 6543 直接跑 `pg_dump`（今日已证实可行，但事务池化对超 ~2 分钟的长 COPY 有被掐风险，当前 24.6k 行/49M 尚可接受，继续增长应回归 chunked）；(b) 保持 chunked，仅把其连接串指向 6543。另注：本次未使用仓库内 `backups/`（该目录已被 11-09 起的 `BACKUP_DIR` 约定取代）。
 - 2026-11-17（**发现并处置：每周备份自动化的首次定时运行失败——本机到 Supabase 的 PG 协议层被中间盒选择性阻断**，`tools/backup-db-launchd.sh` 加固 + handoff 记录，零产品代码）：① **发现**：`launchctl list` 显示 `com.bayjf.jobagent.backup` 上次退出码 **1**，备份目录里没有任何 11-14 之后的产物——每周日 03:00 的首次定时备份失败。② **诊断链**（逐层实查）：手动补跑同错（`server closed the connection unexpectedly`）；同时刻生产 `/api/health?deep=1` `db: ok` ⇒ 非库故障、是本机出口路径；`nc` TCP 握手 **成功**、`openssl s_client` TLS **成功**、连 `sslmode=disable` 也被掐 ⇒ **RST 精确落在 PostgreSQL 启动包上**（明文 8 字节 SSLRequest + 含用户名/库名的 startup，协议指纹清晰，是 DPI 特征而非端口/网络不可达）；间歇性按天（11-09 全程成功、11-13 半通、11-17 持续断）。③ **加固**（`tools/backup-db-launchd.sh`）：失败窗口内重试（默认 3 次、间隔 5 分钟，`BACKUP_RETRY_TIMES/SLEEP` 可调）+ 失败时把 `LAST-RUN-FAILED.txt` 持久写入备份目录（/tmp 日志重启即失）+ 成功自动清除 marker。**修的过程里又抓到一个 bash 真 bug 并实测**：`if cmd; then status=0; fi; status=$?` 在条件为假且无 else 时 if 整体返回 0，`$?` 把失败误报成成功——已改为顺序执行后判值并在脚本内注释。④ **如实记**：失败路径已实测（当前阻断即为夹具，exit 1 + marker 落盘）；**成功路径（marker 清除）待链路恢复后才能验证**；最近一次有效备份仍为 11-09（已验证可恢复），生产稳定且闲置，短期内无备份可容忍、不宜拖长。⑤ **待用户选项**：(a) 开代理（Clash 7897）——我加一层 CONNECT 隧道让 pg_dump 走代理出口并补跑（需代理开启时测一次）；(b) Supabase Pro $25/月 内置备份（花钱需点头）；(c) 换网络出口（热点）手动补跑一次 `bash tools/backup-db-launchd.sh`；(d) 什么都不做等链路自愈（不推荐拖过 11 月底）。`ALERT_WEBHOOK_URL`（A3）一旦配上，可让备份失败也走同一告警通道（脚本加一次 webhook 调用即可，待做）。
 - 2026-11-13（**C1 拍板＝验证期（决策 #31）+ A 组就绪度终核**，纯文档零代码）：用户在「验证期 / 维护冻结 / 继续写功能」三选项中选**验证期**并落档 [docs/待拍板决策清单 决策 #31](docs/待拍板决策清单-20260910.md)——功能开发暂停至 2026-12-25 前后，关键路径＝CWS 上架/真人提交/告警 webhook/1–2 个真实用户，到期以既有埋点裁决（有信号恢复功能投入、无信号转维护冻结）。**A1 终核通过**：release zip 版本 0.1.0、host_permissions 四 ATS + 生产域、零 localhost/127.0.0.1、双语 `_locales`，**扩展 ID 由 manifest key 实算＝`dgbnkdljapgglpdcmncbleioocbjfmmc`** 与执行单一致（首算用了字节映射得错值，改 hex nibble 映射后吻合——勿再用错误算法复算）。**A2 建议更新**：原 2 条 `awaiting_approval` 为十月旧票据、岗位已出 7 天新鲜窗，建议重生成新票据再投。**A3 备妥**：`ALERT_WEBHOOK_URL` 生产未配，等地址即可代办。**运维观察**：本机到 Supabase 池化器双端口今日被掐而生产 `db: ok` ⇒ 本机出口链路问题；周日备份走同一链路，失败先查网络/代理。
