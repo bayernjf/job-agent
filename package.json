@@ -54,7 +54,10 @@
       "body-parser": ">=2.4.0",
       "ip-address": ">=10.7.4",
       "@vercel/cli-config>zod": ">=4.6.6",
-      "vite": "^8.3.3"
+      "vite": "^8.3.3",
+      "cross-spawn": ">=7.1.0",
+      "ws": ">=8.23.0",
+      "tar": ">=8.0.2"
     },
     "auditConfig": {
       "ignoreGhsas": [
