@@ -1,4 +1,4 @@
-# Handoff
+# Handoff — job-agent
 
 ## 待办登记（标准）
 
@@ -15,6 +15,17 @@
 | JA-05 | 备份成功路径验证 | blocked | p2 | owner | 11-28 定时运行再次失败（marker 在，exit 1 / 4 次尝试）；11-22 手动 6543 全量 dump + restore 校验成功，待 owner 选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串 | `~/000mycodes-backups/job-agent` + `handoff.md` 11-22/12-01 | 2026-12-01 |
 <!-- /tier:todos -->
 
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
+
+
 > 2026-12-03 blocker 分层：`JA-01` CWS 上架 / `JA-02` 真人投递 / `JA-03` 生产告警 / `JA-04` 5 份脱敏简历 = `prod`（对外验证/发布）；`JA-05` 备份成功路径 = `local`（本地数据安全）。本地产品已在线，五项均不挡本机核心使用。
 
 JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端同步；最近一次有效备份 11-22，11-28 定时运行仍失败）。
@@ -22,7 +33,6 @@ JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端�
 > 本文件只保留「项目当前状态 + 活跃任务 + 最近变更 + 文档索引」，是接手（人或 AI agent）的第一入口；**只写状态与结论，明细一律放进对应文档并在此给链接，不在本文件展开**。
 > 设计/结论全文放 [docs/](docs/)；缓做事项放 [docs/deferred-items.md](docs/deferred-items.md)；场景化导航见 [docs/README.md](docs/README.md)。
 > **归档惯例（对齐 agent-world，2026-09-18 起执行）**：①本文件只保留「项目当前状态 + 活跃任务 + 最近 5 条变更 + 文档索引」；②编号待办标 ✅ 后，详细过程（实现步骤 / commit 链 / 踩坑 / 验证数据）整块滚入 `docs/handoff-archive-YYYY-MM-DD.md`，本文件只留**一行结论 + commit hash**；③真正在推进 / 还在跑的活跃项保留详情。归档文件冻结只读、不再追加。
-
 ## Project documents
 
 📚 **文档地图（按场景怎么读 + 状态约定）**：[docs/README.md](docs/README.md)。以下为全部文档直达（本区是完整清单的单一事实源，docs/README 只做场景导航、不重复清单）：

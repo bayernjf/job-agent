@@ -257,3 +257,9 @@ docker compose up -d             # Docker 运行时 smoke（SQLite；--profile w
 - GitHub 访问令牌、未来的 LLM 密钥只存在于服务端环境变量/密钥管理，不进源码、构建产物或 Git 历史。
 - 不执行、不 clone 不受信任的仓库代码（MVP 直接不 clone）。
 - 不修改/删除与当前任务无关的用户改动与未跟踪文件；不执行破坏性 Git 命令，除非用户明确要求。
+
+## 全局文档与 Git 规范
+
+- Git 分支、提交、PR：遵循 [`bayjf/docs/GIT-CONVENTION.md`](../bayjf/docs/GIT-CONVENTION.md)。
+- 文档目录、命名、handoff 与归档：遵循 [`bayjf/docs/DOC-CONVENTION.md`](../bayjf/docs/DOC-CONVENTION.md)。
+- 本仓文档入口：[`docs/README.md`](docs/README.md)。
