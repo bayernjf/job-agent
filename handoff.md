@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。完成一项改 `[x]`，并在“最近变更 / Recently shipped”留证据。
-> 最近同步：2026-12-01
+> 最近同步：2026-12-03
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -14,6 +14,8 @@
 | JA-04 | 5 份脱敏简历 | blocked | p1 | owner | 放仓库外目录并告知路径；B1-a 抽净率 97.9% 已验证 | `handoff.md` | 2026-11-19 |
 | JA-05 | 备份成功路径验证 | blocked | p2 | owner | 11-28 定时运行再次失败（marker 在，exit 1 / 4 次尝试）；11-22 手动 6543 全量 dump + restore 校验成功，待 owner 选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串 | `~/000mycodes-backups/job-agent` + `handoff.md` 11-22/12-01 | 2026-12-01 |
 <!-- /tier:todos -->
+
+> 2026-12-03 blocker 分层：`JA-01` CWS 上架 / `JA-02` 真人投递 / `JA-03` 生产告警 / `JA-04` 5 份脱敏简历 = `prod`（对外验证/发布）；`JA-05` 备份成功路径 = `local`（本地数据安全）。本地产品已在线，五项均不挡本机核心使用。
 
 JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端同步；最近一次有效备份 11-22，11-28 定时运行仍失败）。
 
