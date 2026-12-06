@@ -46,6 +46,7 @@ import { loadLlmQuotaConfig } from './llm-quota.js';
 import { loadAuthConfig } from './auth-config.js';
 import { GithubAuthProvider } from './github-auth.js';
 import { GiteeAuthProvider } from './gitee-auth.js';
+import { HubAuthProvider } from './hub-auth.js';
 import { configureOutboundProxy } from './proxy-bootstrap.js';
 import { runStartupSchemaCheck, formatSchemaWarning } from './startup-check.js';
 import { loadAgentConfig } from './agent-config.js';
@@ -132,6 +133,18 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
         ? new GiteeAuthProvider(authCfg.gitee.clientId, authCfg.gitee.clientSecret)
         : null
       : deps.giteeAuthProvider;
+  // model-hub 统一身份（真 SSO）：复用目录同步的 URL/TOKEN，缺一则为 null（501）。
+  // client_id 是产品在 hub 的项目 slug，单独用 MODEL_HUB_SSO_CLIENT_ID 覆盖。
+  const hubProvider =
+    deps.hubAuthProvider === undefined
+      ? (() => {
+          const hubUrl = (process.env.MODEL_HUB_URL ?? '').trim();
+          const hubToken = (process.env.MODEL_HUB_TOKEN ?? '').trim();
+          if (!hubUrl || !hubToken) return null;
+          const clientId = (process.env.MODEL_HUB_SSO_CLIENT_ID ?? '').trim() || 'job-agent';
+          return new HubAuthProvider(hubUrl, clientId, hubToken);
+        })()
+      : deps.hubAuthProvider;
   // AUTH_STATE_SECRET 缺省时进程内随机（重启会使进行中的登录失效，仅本地/实验可接受，生产必须固定）
   const stateSecret = authCfg.stateSecret || randomBytes(32).toString('hex');
 
@@ -309,6 +322,7 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
     authCfg,
     githubProvider,
     giteeProvider,
+    hubProvider,
     catalogCache,
     hubCatalog,
     llmEncKey,

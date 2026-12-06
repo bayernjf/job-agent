@@ -36,6 +36,8 @@ export interface RouteDeps {
   authCfg: AuthConfig;
   githubProvider: AuthProvider | null;
   giteeProvider: AuthProvider | null;
+  /** model-hub 统一身份 provider（未配置 MODEL_HUB_URL/TOKEN 时为 null，路由 501） */
+  hubProvider: AuthProvider | null;
   /** 简历 LLM 润色（未配置为 null，规则版兜底） */
   polishProvider: ResumePolishProvider | null;
   /** 求职信 LLM 生成（A 档；未配置为 null，端点如实返回 LLM_NOT_CONFIGURED） */

@@ -124,6 +124,12 @@ export interface ApiDeps {
    */
   giteeAuthProvider?: AuthProvider | null;
   /**
+   * model-hub 统一身份 provider。
+   * 不传（undefined）= 按 MODEL_HUB_URL / MODEL_HUB_TOKEN 自动构造（缺一则为 null，登录路由 501）；
+   * 显式传 null = 强制禁用；测试注入 FakeAuthProvider(platform='model-hub') 走完整登录链路。
+   */
+  hubAuthProvider?: AuthProvider | null;
+  /**
    * 简历 LLM 润色 provider（设计 §7/§10 #4）。
    * 不传（undefined）= 按服务端 LLM_* 环境变量自动构造（无 LLM_API_KEY 则为 null，默认关闭走规则版）；
    * 显式传 null = 强制关闭；测试注入 FakeLlmClient 包装的 provider。
