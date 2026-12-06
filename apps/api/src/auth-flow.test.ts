@@ -17,6 +17,15 @@ import { FakeAuthProvider } from './fake-auth.js';
 import type { OAuthProfile } from './auth-provider.js';
 import { loadAuthConfig, type AuthConfig } from './auth-config.js';
 
+const HUB_USER: OAuthProfile = {
+  platform: 'model-hub',
+  providerAccountId: 'usr_test',
+  login: 'hub@example.com',
+  name: 'Hub User',
+  email: 'hub@example.com',
+  avatarUrl: null,
+};
+
 const ALICE: OAuthProfile = {
   platform: 'github',
   providerAccountId: '101',
@@ -692,17 +701,20 @@ describe('OAuth under API_MOUNT_PREFIX=/api (form C same-origin mount)', () => {
 });
 
 describe('GET /auth/providers', () => {
-  it('reports both platforms as unconfigured when providers are forced off', async () => {
+  it('reports every platform as unconfigured when providers are forced off', async () => {
     const app = await createApp({
       repos: await freshRepos(),
       githubAuthProvider: null,
       giteeAuthProvider: null,
+      // 显式 null：否则会按本机 MODEL_HUB_URL/TOKEN 自动装配，测试结果随环境漂移。
+      hubAuthProvider: null,
     });
     const res = await app.request('/auth/providers');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       github: { configured: false },
       gitee: { configured: false },
+      'model-hub': { configured: false },
     });
   });
 
@@ -711,14 +723,17 @@ describe('GET /auth/providers', () => {
       repos: await freshRepos(),
       githubAuthProvider: new FakeAuthProvider(ALICE),
       giteeAuthProvider: new FakeAuthProvider(BOB, undefined, 'gitee'),
+      hubAuthProvider: new FakeAuthProvider(HUB_USER, undefined, 'model-hub'),
     });
     const res = await app.request('/auth/providers');
     const body = (await res.json()) as {
       github: { configured: boolean };
       gitee: { configured: boolean };
+      'model-hub': { configured: boolean };
     };
     expect(body.github.configured).toBe(true);
     expect(body.gitee.configured).toBe(true);
+    expect(body['model-hub'].configured).toBe(true);
     // 仅回布尔态，不含任何凭证字段
     expect(JSON.stringify(body)).not.toMatch(/secret|clientId|client_id/i);
   });
