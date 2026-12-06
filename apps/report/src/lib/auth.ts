@@ -10,7 +10,7 @@
  * demo 身份在报告页不做区分（演示会话仅用于触发新分析的配额闸），分级闸只区分
  * 「已登录 user」与「未登录（anonymous/demo）」两档。
  */
-import { AUTH_SESSION_COOKIE, type SupportedPlatform } from '@jobagent/shared';
+import { AUTH_SESSION_COOKIE, type AuthPlatform } from '@jobagent/shared';
 import type { StorageContext } from '@jobagent/storage';
 import { getStorage } from './db';
 
@@ -18,7 +18,7 @@ export type Viewer =
   | { kind: 'anonymous' }
   | {
       kind: 'user';
-      platform: SupportedPlatform;
+      platform: AuthPlatform;
       login: string;
       claimedProfileId: string | null;
       /** F10：是否已显式声明招聘方（accounts.recruiter_declared_at 非空） */
