@@ -19,7 +19,12 @@ import { createApp, type ApiDeps } from './index.js';
 import { FakeAuthProvider } from './fake-auth.js';
 import type { OAuthProfile } from './auth-provider.js';
 import { loadAuthConfig } from './auth-config.js';
-import { loadAgentConfig, type JdExtractorMeta, type MeteredJdExtractor } from './agent-config.js';
+import {
+  loadAgentConfig,
+  type AgentConfig,
+  type JdExtractorMeta,
+  type MeteredJdExtractor,
+} from './agent-config.js';
 import type { JdExtractor } from '@jobagent/agent-core';
 
 const ALICE: OAuthProfile = {
@@ -1248,6 +1253,7 @@ describe('agent workbench — C1 LLM JD extraction (fail-closed)', () => {
     extras: {
       usageRecorder?: UsageRecorder;
       jdExtractorMeta?: JdExtractorMeta;
+      jdUsageReport?: AgentConfig['jdUsageReport'];
       /** 注入单调时钟：墙钟预算按它判断，不读真实耗时 */
       nowMs?: () => number;
     } = {},
@@ -1265,6 +1271,7 @@ describe('agent workbench — C1 LLM JD extraction (fail-closed)', () => {
         ...configOverride,
         jdExtractor,
         ...(extras.jdExtractorMeta ? { jdExtractorMeta: extras.jdExtractorMeta } : {}),
+        ...(extras.jdUsageReport ? { jdUsageReport: extras.jdUsageReport } : {}),
       },
     });
     const json = (path: string, init: RequestInit = {}) =>
@@ -1431,8 +1438,40 @@ describe('agent workbench — C1 LLM JD extraction (fail-closed)', () => {
     ]);
   });
 
-  it('records null token/provider fields when the extractor reports no usage and no meta is wired', async () => {
+  it('mirrors jd_extraction usage into the hub when the assembly carries an assignment', async () => {
+    // 这里钉的是账本归属：本地表留明细，hub 只收 assignment + token。
+    // 装配没给 assignmentId 时必须一条都不发（见下一个用例），
+    // 否则 hub 会把钱记到别人头上。
     const meter = fakeUsageRecorder();
+    const extractor: MeteredJdExtractor = async (_title, _description, onUsage) => {
+      onUsage?.({ promptTokens: 11, completionTokens: 7 });
+      return { responsibilities: [], requiredSkills: ['Rust'], qualifications: [] };
+    };
+    const reported: Array<{
+      assignmentId: string;
+      promptTokens?: number;
+      completionTokens?: number;
+    }> = [];
+    const { repos, json } = await harnessWithJd(extractor, {}, {
+      usageRecorder: meter.recorder,
+      jdExtractorMeta: {
+        provider: 'fake',
+        model: 'fake-model-1',
+        billingSource: 'builtin',
+        assignmentId: 'asn_test_jd',
+      },
+      jdUsageReport: async (input) => {
+        reported.push(input);
+      },
+    });
+    await scanOnce(json, repos);
+
+    expect(reported).toEqual([
+      { assignmentId: 'asn_test_jd', promptTokens: 11, completionTokens: 7 },
+    ]);
+  });
+
+  it('records null token/provider fields when the extractor reports no usage and no meta is wired', async () => {    const meter = fakeUsageRecorder();
     const extractor: MeteredJdExtractor = async () => ({
       responsibilities: [],
       requiredSkills: ['Rust'],

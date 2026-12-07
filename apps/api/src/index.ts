@@ -231,23 +231,21 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
   // C1 求职 Agent 语义增强（阶段 3，默认关闭）：AGENT_JD_LLM_ENABLED=true 且内置
   // LLM_* 凭证可用时，给推荐链路注入「LLM 读 JD」端口；无 key 返回 null（不注入＝纯规则），
   // 有 key 缺 model 由工厂抛错。后台 cron 无登录用户上下文，故只走内置 env、不走 BYOK。
-  if (!deps.agentConfig) {
-    const jdEnabled = ['true', '1'].includes(
-      (process.env.AGENT_JD_LLM_ENABLED ?? '').trim().toLowerCase(),
-    );
-    if (jdEnabled) {
-      const jdProvider = createJdExtractionProviderFromEnv();
-      if (jdProvider) {
-        // 计量感知包装（决策 #25 ④ Wave B）：转发可选的 onUsage 观察者；
-        // meta 记录装配决策的事实（cron 只走内置 env ⇒ billingSource 恒 'builtin'）。
-        agentConfig.jdExtractor = (title, description, onUsage) =>
-          jdProvider.extract(title, description, onUsage);
-        agentConfig.jdExtractorMeta = {
-          provider: jdProvider.provider,
-          model: jdProvider.model,
-          billingSource: 'builtin',
-        };
-      }
+  const jdEnabled = ['true', '1'].includes(
+    (process.env.AGENT_JD_LLM_ENABLED ?? '').trim().toLowerCase(),
+  );
+  if (!deps.agentConfig && jdEnabled) {
+    const jdProvider = createJdExtractionProviderFromEnv();
+    if (jdProvider) {
+      // 计量感知包装（决策 #25 ④ Wave B）：转发可选的 onUsage 观察者；
+      // meta 记录装配决策的事实（cron 只走内置 env ⇒ billingSource 恒 'builtin'）。
+      agentConfig.jdExtractor = (title, description, onUsage) =>
+        jdProvider.extract(title, description, onUsage);
+      agentConfig.jdExtractorMeta = {
+        provider: jdProvider.provider,
+        model: jdProvider.model,
+        billingSource: 'builtin',
+      };
     }
   }
 
@@ -300,6 +298,36 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
       }
     } else {
       hubCatalog = null;
+    }
+  }
+
+  // JD 抽取的供给也归 hub（内置面）：上面的 env 装配在 hubCatalog 之前，
+  // 这里按同一份投影覆盖一次。只覆盖 jdExtractor 这一个端口——润色和求职信
+  // 各有自己的 resolve 路径，不在这里动。assignment 随之可归属，JD 的 token
+  // 才能同时进本地表和 hub 账本（否则只进本地，hub 上永远缺这一块）。
+  if (!deps.agentConfig && jdEnabled && hubCatalog) {
+    try {
+      const builtin = await hubCatalog.resolveBuiltin();
+      if (builtin) {
+        const jdProvider = builtin.jd;
+        agentConfig.jdExtractor = (title, description, onUsage) =>
+          jdProvider.extract(title, description, onUsage);
+        agentConfig.jdExtractorMeta = {
+          provider: jdProvider.provider,
+          model: jdProvider.model,
+          billingSource: 'builtin',
+          assignmentId: builtin.model.assignmentId,
+        };
+        agentConfig.jdUsageReport = (input) =>
+          hubCatalog.reportUsage({ feature: 'jd_extraction', ...input });
+        console.log(
+          `[hub] JD extractor wired: model=${builtin.model.model} assignment=${builtin.model.assignmentId}`,
+        );
+      }
+    } catch (err) {
+      // 投影不可用（未 sync / 无 text 模型）时保留上面的 env 装配，JD 仍能跑，
+      // 只是用量只在本地表。不致命。
+      console.warn('[hub] JD extractor not wired from hub:', describeError(err));
     }
   }
 
