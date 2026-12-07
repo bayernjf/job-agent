@@ -53,6 +53,22 @@ services:
       DATABASE_URL: ${DATABASE_URL:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:4321}
+      # model-hub 统一身份：容器内的 127.0.0.1 指向自己，所以走 tier0-net 的服务名。
+      # 回调地址是浏览器导航，用宿主视角的地址；.env 里那个是本地 dev 端口（3071），
+      # 容器监听 3000，两者不能混用。
+      MODEL_HUB_URL: http://model-hub:8791
+      MODEL_HUB_TOKEN: ${MODEL_HUB_TOKEN:-}
+      MODEL_HUB_SSO_CLIENT_ID: ${MODEL_HUB_SSO_CLIENT_ID:-job-agent}
+      # authorize 是浏览器跳转，必须给宿主可解析的地址；换码仍走上面的内部名。
+      MODEL_HUB_PUBLIC_URL: ${MODEL_HUB_PUBLIC_URL:-http://127.0.0.1:8791}
+      # 镜像里 NODE_ENV=production，但本地是 http；Secure Cookie 会被浏览器丢弃。
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_CALLBACK_BASE_URL: ${AUTH_CALLBACK_BASE_URL_CONTAINER:-http://127.0.0.1:3000}
+      # 镜像里 NODE_ENV=production，这两个是启动闸：缺 CRON_SECRET 或没显式声明
+      # TRUST_PROXY 就直接拒绝启动。本地容器不在反代后，故 TRUST_PROXY=false。
+      CRON_SECRET: ${CRON_SECRET:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    networks: [default, tier0-net]
     volumes:
       - appdata:/app/data
     depends_on:
@@ -103,3 +119,9 @@ services:
 volumes:
   pgdata:
   appdata:
+
+networks:
+  # model-hub 与其余 Tier 0 产品同处这个外部网络；api 需要它才能用服务名解析 hub。
+  tier0-net:
+    external: true
+    name: tier0-net

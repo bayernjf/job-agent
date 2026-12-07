@@ -73,7 +73,7 @@ export function authSessionCookieOptions(cfg: AuthConfig, nowIso: string) {
     httpOnly: true,
     sameSite: 'Lax' as const,
     path: '/',
-    secure: cfg.isProduction,
+    secure: cfg.cookieSecure,
     maxAge: Math.floor(cfg.sessionTtlMs / 1000),
     expires: new Date(Date.parse(nowIso) + cfg.sessionTtlMs),
   };
@@ -86,7 +86,7 @@ export function authStateCookieOptions(cfg: AuthConfig) {
     sameSite: 'Lax' as const,
     // 形态 C 对外路径带挂载前缀（/api/auth/*）；根挂载时 mountPrefix 为空串
     path: `${cfg.mountPrefix}/auth`,
-    secure: cfg.isProduction,
+    secure: cfg.cookieSecure,
     maxAge: 600,
   };
 }
@@ -97,7 +97,7 @@ export function authReturnCookieOptions(cfg: AuthConfig) {
     httpOnly: true,
     sameSite: 'Lax' as const,
     path: `${cfg.mountPrefix}/auth`,
-    secure: cfg.isProduction,
+    secure: cfg.cookieSecure,
     maxAge: 600,
   };
 }

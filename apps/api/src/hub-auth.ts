@@ -30,14 +30,24 @@ export class HubAuthProvider implements AuthProvider {
     private readonly clientId: string,
     /** 项目 token，作为 OAuth client secret */
     private readonly projectToken: string,
+    /**
+     * 浏览器可达的 hub 地址。容器里 hubUrl 是服务名（model-hub:8791），
+     * 浏览器解析不了；authorize 是一次跳转，必须用宿主视角的地址，
+     * 而换码是服务端调用，继续走 hubUrl。缺省回退到 hubUrl（宿主直跑时两者相同）。
+     */
+    private readonly publicUrl: string = hubUrl,
   ) {}
 
   private get base(): string {
     return this.hubUrl.replace(/\/+$/, '');
   }
 
+  private get publicBase(): string {
+    return this.publicUrl.replace(/\/+$/, '');
+  }
+
   authorizeUrl(state: string, redirectUri: string): string {
-    const url = new URL(`${this.base}/auth/authorize`);
+    const url = new URL(`${this.publicBase}/auth/authorize`);
     url.searchParams.set('client_id', this.clientId);
     url.searchParams.set('redirect_uri', redirectUri);
     url.searchParams.set('state', state);

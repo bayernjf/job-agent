@@ -24,7 +24,7 @@
  *   DB_DRIVER   — sqlite（默认）| postgres
  *   DB_PATH     — SQLite 数据库路径（默认 data/job-agent.db）
  *   DATABASE_URL— Postgres 连接串（DB_DRIVER=postgres 时）
- *   PORT        — 监听端口（默认 3000）
+ *   PORT        — 监听端口（默认 3071）
  *   API_MOUNT_PREFIX — 同域挂载前缀（形态 C 设为 /api；影响对外 OAuth redirect_uri 与临时 Cookie Path）
  *   CRON_SECRET — serverless cron 端点共享密钥（未配则仅信任 x-vercel-cron 头）
  */
@@ -142,7 +142,8 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
           const hubToken = (process.env.MODEL_HUB_TOKEN ?? '').trim();
           if (!hubUrl || !hubToken) return null;
           const clientId = (process.env.MODEL_HUB_SSO_CLIENT_ID ?? '').trim() || 'job-agent';
-          return new HubAuthProvider(hubUrl, clientId, hubToken);
+          const hubPublicUrl = (process.env.MODEL_HUB_PUBLIC_URL ?? '').trim();
+          return new HubAuthProvider(hubUrl, clientId, hubToken, hubPublicUrl || hubUrl);
         })()
       : deps.hubAuthProvider;
   // AUTH_STATE_SECRET 缺省时进程内随机（重启会使进行中的登录失效，仅本地/实验可接受，生产必须固定）
@@ -378,7 +379,7 @@ async function main(): Promise<void> {
   // 服务端出站请求（GitHub OAuth token 交换/拉用户）在配置代理时走代理；未配置则无操作。
   const outboundProxy = configureOutboundProxy();
   if (outboundProxy) console.log(`[api] outbound proxy enabled: ${outboundProxy}`);
-  const port = Number(process.env.PORT ?? 3000);
+  const port = Number(process.env.PORT ?? 3071);
   // 常驻进程自己拥有连接：显式建库、显式关闭（审计 A2 —— 原先 createApp 内部建库后
   // 丢弃了 close()，独立部署的 api 进程退出时连接从不优雅释放）。
   const storage = await createStorage();
