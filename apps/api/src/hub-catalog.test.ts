@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStorage } from '@jobagent/storage';
 import { createCatalogCache } from '@jobagent/llm';
-import type { CatalogResponse } from '@model-hub/model-kit';
+import type { CatalogResponse } from '@bayjf/model-kit';
 import { createHubCatalog } from './hub-catalog.js';
 
 const catalog: CatalogResponse = {
