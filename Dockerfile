@@ -59,6 +59,11 @@ FROM deps AS build
 # PUBLIC_API_BASE is baked into the report's client bundle at build time.
 ARG PUBLIC_API_BASE=
 ENV PUBLIC_API_BASE=$PUBLIC_API_BASE
+# REPORT_PORT is read by apps/report/astro.config.mjs at build time (the @astrojs/node
+# adapter serialises it into the server entry). Without it the port falls back to 3072
+# while the compose mapping publishes 4321 — the container comes up but refuses connections.
+ARG REPORT_PORT=4321
+ENV REPORT_PORT=$REPORT_PORT
 COPY . .
 RUN pnpm -r build
 

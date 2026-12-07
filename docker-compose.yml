@@ -101,6 +101,9 @@ services:
       target: report
       args:
         PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:13000}
+        # 端口在 astro.config.mjs 里是构建期读取的，构建时不给就会落到默认 3072，
+        # 而 ports 映射的是 4321 —— 现象是容器 Up 但连不上（连接被 reset）。
+        REPORT_PORT: "4321"
     ports:
       - "4321:4321"
     environment:
@@ -109,6 +112,8 @@ services:
       DB_PATH: /app/data/job-agent.db
       DATABASE_URL: ${DATABASE_URL:-}
       PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:13000}
+      # 登录墙跳哪个 provider：hub 是统一身份源，默认走它；想退回 GitHub 设 github。
+      LOGIN_PROVIDER: ${LOGIN_PROVIDER:-model-hub}
     volumes:
       - appdata:/app/data
     depends_on:
