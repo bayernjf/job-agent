@@ -12,6 +12,7 @@
 | JA-02 | 真人投递一轮 | blocked | p1 | owner | 重新生成新票据再投（旧票据已出 7 天新鲜窗） | `handoff.md` | 2026-11-19 |
 | JA-03 | 生产告警 webhook | blocked | p1 | owner | 任一企业微信 / 飞书 / Slack 机器人地址 | `handoff.md` | 2026-11-19 |
 | JA-04 | 5 份脱敏简历 | blocked | p1 | owner | 放仓库外目录并告知路径；B1-a 抽净率 97.9% 已验证 | `handoff.md` | 2026-11-19 |
+| JA-06 | CI `check:model-kit-vendor` 常红（model-kit 包名半迁移） | open | p2 | self | `apps/api/package.json:32` 仍是 `"@bayjf/model-kit": "^0.5.1"`，`scripts/check-model-kit-vendor.mjs` 却要求声明 `"@model-hub/model-kit"` + `file:../../vendor/model-hub-model-kit-<version>.tgz`，CI 直接 fail。二选一：(a) 正解——统一到 `@model-hub/model-kit`，重打包 `vendor/*.tgz` 并同步 `pnpm-lock.yaml`（中风险，动安装链路）；(b) 降级——脚本放宽为同时接受两个包名 | `gh run 47854766253`（2026-12-07 已红）、`gh run 48213169555`（2026-12-09 同一步红） | 2026-12-09 |
 | JA-05 | 备份成功路径验证 | blocked | p2 | owner | 11-28 定时运行再次失败（marker 在，exit 1 / 4 次尝试）；11-22 手动 6543 全量 dump + restore 校验成功，待 owner 选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串 | `~/000mycodes-backups/job-agent` + `handoff.md` 11-22/12-01 | 2026-12-01 |
 <!-- /tier:todos -->
 
