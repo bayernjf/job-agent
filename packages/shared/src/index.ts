@@ -18,6 +18,7 @@ export * from './evidence.js';
 export * from './locale.js';
 export * from './semantic.js';
 export * from './profile.js';
+export * from './auth.js';
 export * from './compose.js';
 
 // 拆分后本文件仍承载岗位/简历/Agent 等域的实现，需显式引入已拆出的符号
@@ -30,7 +31,8 @@ import {
   type EvidenceItem,
 } from './evidence.js';
 import { ResumeLocaleSchema } from './locale.js';
-import { PlatformSchema, SCHEMA_VERSION, type AbilityProfile, type SupportedPlatform } from './profile.js';
+import { PlatformSchema, SCHEMA_VERSION, type AbilityProfile } from './profile.js';
+import { AuthPlatformSchema, type AuthPlatform } from './auth.js';
 
 /**
  * 可导出画像投影（v0.1，对应决策 #15：Chrome 扩展一键填充的消费契约）。
@@ -233,7 +235,7 @@ export type Principal =
       kind: 'user'; // 正式登录用户（2026-09-18 起由 OAuth 会话产生）
       accountId: string; // accounts.id
       sessionId: string; // auth_sessions.id（不透明会话 token）
-      platform: SupportedPlatform; // 登录平台（首期 github）
+      platform: AuthPlatform; // 登录平台（github/gitee/model-hub）
       login: string; // 平台登录名
       expiresAt: string; // ISO8601
     };
@@ -286,7 +288,7 @@ export const AUTH_RETURN_COOKIE = 'jobagent_oauth_return';
 export const AuthMeSchema = z.object({
   kind: RequesterKindSchema,
   accountId: z.string().optional(), // 仅 kind='user'
-  platform: PlatformSchema.optional(),
+  platform: AuthPlatformSchema.optional(),
   login: z.string().optional(),
   name: z.string().nullable().optional(),
   avatarUrl: z.string().nullable().optional(),
@@ -334,7 +336,7 @@ export const ExtensionAuthTokenConsumeResponseSchema = z.object({
   name: z.string(),
   expiresAt: z.string(), // UTC ISO8601
   account: z.object({
-    platform: PlatformSchema,
+    platform: AuthPlatformSchema,
     login: z.string().min(1),
   }),
 });

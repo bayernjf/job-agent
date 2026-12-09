@@ -1,7 +1,7 @@
 /**
  * model-hub 目录同步（W5-1）。
  *
- * 内置面不再由本地 admin 手工维护：本服务用 @model-hub/model-kit 拉取 hub
+ * 内置面不再由本地 admin 手工维护：本服务用 @bayjf/model-kit 拉取 hub
  * 投影，把**文本模型元数据**同步到 llm_catalog_models（本地缓存表，加
  * source='hub' / revision / assignment_id），并刷新进程内 catalogCache。
  *
@@ -18,9 +18,10 @@ import {
   type ResolvedModel,
   type TestResult,
   postUsage,
-} from '@model-hub/model-kit';
+} from '@bayjf/model-kit';
 import {
   LlmCoverLetterProvider,
+  LlmJdExtractionProvider,
   LlmResumePolishProvider,
   OpenAICompatibleClient,
   llmTemperatureFromEnv,
@@ -55,6 +56,8 @@ export interface HubSyncResult {
 export interface ResolvedBuiltin {
   cover: CoverLetterProvider;
   polish: MeteredResumePolishProvider;
+  /** JD 抽取同样走 hub 投影，否则这条链路的 token 永远进不了 hub 账本。 */
+  jd: LlmJdExtractionProvider;
   /** 解析到的 hub 投影模型（含 assignmentId/定价，供用量上报）。 */
   model: ResolvedModel;
 }
@@ -228,16 +231,35 @@ export async function createHubCatalog(
     const model = kit
       .list('text')
       .find((m) => m.assignmentId === input.assignmentId);
-    if (!model) return;
-    await postUsage(config.hubUrl, config.token, config.fetchImpl ?? fetch, {
-      project: 'job-agent',
-      feature: input.feature,
-      billingSource: 'builtin',
-      model,
-      inputTokens: input.promptTokens,
-      outputTokens: input.completionTokens,
-      httpStatus: 200,
-    });
+    if (!model) {
+      // 静默丢弃会让账本出现"产品在用、hub 没记录"的空档：目录里认不出这个
+      // assignment 本身就是需要人看的不一致，不能只 return。
+      console.warn('[hub] usage dropped: assignment not in catalog', input.assignmentId);
+      return;
+    }
+    await postUsage(
+      config.hubUrl,
+      config.token,
+      config.fetchImpl ?? fetch,
+      {
+        project: 'job-agent',
+        feature: input.feature,
+        billingSource: 'builtin',
+        model,
+        inputTokens: input.promptTokens,
+        outputTokens: input.completionTokens,
+        httpStatus: 200,
+      },
+      // kit 的 postUsage 默认把失败吞掉（计费不许打断业务），观察者是唯一出口。
+      // 4xx 是我们发了 hub 拒收的东西（feature 不在枚举、token 失效），按错误报。
+      (reason) => {
+        const status = /HTTP (\d{3})/.exec(reason)?.[1];
+        const rejected = status !== undefined && status.startsWith('4');
+        console.error(
+          `[hub] ${rejected ? 'usage report rejected' : 'usage report failed'}: ${reason}`,
+        );
+      },
+    );
   };
 
   const resolveBuiltin = async (): Promise<ResolvedBuiltin | null> => {
@@ -263,6 +285,9 @@ export async function createHubCatalog(
     return {
       cover: new LlmCoverLetterProvider(client),
       polish: new LlmResumePolishProvider(client),
+      jd: new LlmJdExtractionProvider(client, {
+        temperature: adapterTemperature(primary) ?? llmTemperatureFromEnv(),
+      }),
       model: primary,
     };
   };

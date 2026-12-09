@@ -43,7 +43,7 @@ import type { HonoEnv } from './types.js';
 import type { RouteDeps } from './context.js';
 
 export function registerAuth(app: Hono<HonoEnv>, d: RouteDeps): void {
-  const { repos, now, authCfg, githubProvider, giteeProvider, stateSecret } = d;
+  const { repos, now, authCfg, githubProvider, giteeProvider, hubProvider, stateSecret } = d;
 
   /**
    * 注册某平台的 login + callback 两条 OAuth 路由（平台无关，GitHub/Gitee 各调一次）。
@@ -155,6 +155,8 @@ export function registerAuth(app: Hono<HonoEnv>, d: RouteDeps): void {
 
   registerOAuthFlow('github', githubProvider, 'GitHub');
   registerOAuthFlow('gitee', giteeProvider, 'Gitee');
+  // model-hub 统一身份：与上面两条并列，会话与账号落库完全复用。
+  registerOAuthFlow('model-hub', hubProvider, 'Model Hub');
 
   // POST /auth/logout：撤销当前登录会话并清 Cookie（匿名调用为 no-op）
   app.post('/auth/logout', async (c) => {
@@ -195,6 +197,7 @@ export function registerAuth(app: Hono<HonoEnv>, d: RouteDeps): void {
     return c.json({
       github: { configured: githubProvider !== null },
       gitee: { configured: giteeProvider !== null },
+      'model-hub': { configured: hubProvider !== null },
     });
   });
 

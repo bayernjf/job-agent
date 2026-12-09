@@ -2,7 +2,7 @@
  * Service-worker API relay：content script 与 background 共用的代发协议与纯函数。
  *
  * 为什么需要：content script 的 fetch 以「页面源」发起。真实 ATS 页是公网 HTTPS
- * （如 https://job-boards.greenhouse.io），而 API 在开发期是 http://localhost:3000、
+ * （如 https://job-boards.greenhouse.io），而 API 在开发期是 http://localhost:3071、
  * 生产期是另一个 HTTPS 源——页面源请求会同时撞上 CORS、混合内容（Mixed Content）
  * 与私有网络访问（Private Network Access）限制，表现为面板 “Failed to fetch”。
  *

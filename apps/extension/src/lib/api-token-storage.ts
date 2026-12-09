@@ -5,7 +5,7 @@
  * 明文 token 只存本机 chrome.storage.local（服务端只存 SHA-256 哈希）。service worker 与
  * content script 均可访问，读取失败按未登录处理、绝不抛出阻塞主流程。
  */
-import { EXT_API_TOKEN_STORAGE_KEY } from '@jobagent/shared';
+import { EXT_API_TOKEN_STORAGE_KEY, type AuthPlatform } from '@jobagent/shared';
 
 /** chrome.storage.local 是否可用（单测无 chrome 时返回 false）。 */
 function hasChromeStorage(): boolean {
@@ -17,7 +17,7 @@ export interface StoredApiToken {
   token: string;
   name: string;
   expiresAt: string;
-  account: { platform: 'github' | 'gitee'; login: string };
+  account: { platform: AuthPlatform; login: string };
 }
 
 function parseStored(raw: string | undefined): StoredApiToken | null {

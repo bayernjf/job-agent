@@ -24,7 +24,7 @@
  *   DB_DRIVER   — sqlite（默认）| postgres
  *   DB_PATH     — SQLite 数据库路径（默认 data/job-agent.db）
  *   DATABASE_URL— Postgres 连接串（DB_DRIVER=postgres 时）
- *   PORT        — 监听端口（默认 3000）
+ *   PORT        — 监听端口（默认 3071）
  *   API_MOUNT_PREFIX — 同域挂载前缀（形态 C 设为 /api；影响对外 OAuth redirect_uri 与临时 Cookie Path）
  *   CRON_SECRET — serverless cron 端点共享密钥（未配则仅信任 x-vercel-cron 头）
  */
@@ -46,6 +46,7 @@ import { loadLlmQuotaConfig } from './llm-quota.js';
 import { loadAuthConfig } from './auth-config.js';
 import { GithubAuthProvider } from './github-auth.js';
 import { GiteeAuthProvider } from './gitee-auth.js';
+import { HubAuthProvider } from './hub-auth.js';
 import { configureOutboundProxy } from './proxy-bootstrap.js';
 import { runStartupSchemaCheck, formatSchemaWarning } from './startup-check.js';
 import { loadAgentConfig } from './agent-config.js';
@@ -132,6 +133,19 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
         ? new GiteeAuthProvider(authCfg.gitee.clientId, authCfg.gitee.clientSecret)
         : null
       : deps.giteeAuthProvider;
+  // model-hub 统一身份（真 SSO）：复用目录同步的 URL/TOKEN，缺一则为 null（501）。
+  // client_id 是产品在 hub 的项目 slug，单独用 MODEL_HUB_SSO_CLIENT_ID 覆盖。
+  const hubProvider =
+    deps.hubAuthProvider === undefined
+      ? (() => {
+          const hubUrl = (process.env.MODEL_HUB_URL ?? '').trim();
+          const hubToken = (process.env.MODEL_HUB_TOKEN ?? '').trim();
+          if (!hubUrl || !hubToken) return null;
+          const clientId = (process.env.MODEL_HUB_SSO_CLIENT_ID ?? '').trim() || 'job-agent';
+          const hubPublicUrl = (process.env.MODEL_HUB_PUBLIC_URL ?? '').trim();
+          return new HubAuthProvider(hubUrl, clientId, hubToken, hubPublicUrl || hubUrl);
+        })()
+      : deps.hubAuthProvider;
   // AUTH_STATE_SECRET 缺省时进程内随机（重启会使进行中的登录失效，仅本地/实验可接受，生产必须固定）
   const stateSecret = authCfg.stateSecret || randomBytes(32).toString('hex');
 
@@ -217,23 +231,21 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
   // C1 求职 Agent 语义增强（阶段 3，默认关闭）：AGENT_JD_LLM_ENABLED=true 且内置
   // LLM_* 凭证可用时，给推荐链路注入「LLM 读 JD」端口；无 key 返回 null（不注入＝纯规则），
   // 有 key 缺 model 由工厂抛错。后台 cron 无登录用户上下文，故只走内置 env、不走 BYOK。
-  if (!deps.agentConfig) {
-    const jdEnabled = ['true', '1'].includes(
-      (process.env.AGENT_JD_LLM_ENABLED ?? '').trim().toLowerCase(),
-    );
-    if (jdEnabled) {
-      const jdProvider = createJdExtractionProviderFromEnv();
-      if (jdProvider) {
-        // 计量感知包装（决策 #25 ④ Wave B）：转发可选的 onUsage 观察者；
-        // meta 记录装配决策的事实（cron 只走内置 env ⇒ billingSource 恒 'builtin'）。
-        agentConfig.jdExtractor = (title, description, onUsage) =>
-          jdProvider.extract(title, description, onUsage);
-        agentConfig.jdExtractorMeta = {
-          provider: jdProvider.provider,
-          model: jdProvider.model,
-          billingSource: 'builtin',
-        };
-      }
+  const jdEnabled = ['true', '1'].includes(
+    (process.env.AGENT_JD_LLM_ENABLED ?? '').trim().toLowerCase(),
+  );
+  if (!deps.agentConfig && jdEnabled) {
+    const jdProvider = createJdExtractionProviderFromEnv();
+    if (jdProvider) {
+      // 计量感知包装（决策 #25 ④ Wave B）：转发可选的 onUsage 观察者；
+      // meta 记录装配决策的事实（cron 只走内置 env ⇒ billingSource 恒 'builtin'）。
+      agentConfig.jdExtractor = (title, description, onUsage) =>
+        jdProvider.extract(title, description, onUsage);
+      agentConfig.jdExtractorMeta = {
+        provider: jdProvider.provider,
+        model: jdProvider.model,
+        billingSource: 'builtin',
+      };
     }
   }
 
@@ -289,6 +301,36 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
     }
   }
 
+  // JD 抽取的供给也归 hub（内置面）：上面的 env 装配在 hubCatalog 之前，
+  // 这里按同一份投影覆盖一次。只覆盖 jdExtractor 这一个端口——润色和求职信
+  // 各有自己的 resolve 路径，不在这里动。assignment 随之可归属，JD 的 token
+  // 才能同时进本地表和 hub 账本（否则只进本地，hub 上永远缺这一块）。
+  if (!deps.agentConfig && jdEnabled && hubCatalog) {
+    try {
+      const builtin = await hubCatalog.resolveBuiltin();
+      if (builtin) {
+        const jdProvider = builtin.jd;
+        agentConfig.jdExtractor = (title, description, onUsage) =>
+          jdProvider.extract(title, description, onUsage);
+        agentConfig.jdExtractorMeta = {
+          provider: jdProvider.provider,
+          model: jdProvider.model,
+          billingSource: 'builtin',
+          assignmentId: builtin.model.assignmentId,
+        };
+        agentConfig.jdUsageReport = (input) =>
+          hubCatalog.reportUsage({ feature: 'jd_extraction', ...input });
+        console.log(
+          `[hub] JD extractor wired: model=${builtin.model.model} assignment=${builtin.model.assignmentId}`,
+        );
+      }
+    } catch (err) {
+      // 投影不可用（未 sync / 无 text 模型）时保留上面的 env 装配，JD 仍能跑，
+      // 只是用量只在本地表。不致命。
+      console.warn('[hub] JD extractor not wired from hub:', describeError(err));
+    }
+  }
+
   const llmEncKey = deps.llmEncKey ?? process.env.LLM_ENC_KEY ?? null;
   // 用量计量 recorder（决策 #25 ④ Wave A）：fail-open 薄壳，埋点失败只进日志；
   // 测试可注入 fake 断言埋点或 null recorder 显式关闭。
@@ -309,6 +351,7 @@ export async function createApp(deps: ApiDeps = {}): Promise<Hono<HonoEnv>> {
     authCfg,
     githubProvider,
     giteeProvider,
+    hubProvider,
     catalogCache,
     hubCatalog,
     llmEncKey,
@@ -364,7 +407,7 @@ async function main(): Promise<void> {
   // 服务端出站请求（GitHub OAuth token 交换/拉用户）在配置代理时走代理；未配置则无操作。
   const outboundProxy = configureOutboundProxy();
   if (outboundProxy) console.log(`[api] outbound proxy enabled: ${outboundProxy}`);
-  const port = Number(process.env.PORT ?? 3000);
+  const port = Number(process.env.PORT ?? 3071);
   // 常驻进程自己拥有连接：显式建库、显式关闭（审计 A2 —— 原先 createApp 内部建库后
   // 丢弃了 close()，独立部署的 api 进程退出时连接从不优雅释放）。
   const storage = await createStorage();

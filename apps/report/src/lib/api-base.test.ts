@@ -16,8 +16,8 @@ describe('resolveBrowserApiBase', () => {
   });
 
   it('trims whitespace from an explicit base', () => {
-    expect(resolveBrowserApiBase({ publicApiBase: '  http://localhost:3000  ' })).toBe(
-      'http://localhost:3000',
+    expect(resolveBrowserApiBase({ publicApiBase: '  http://localhost:3071  ' })).toBe(
+      'http://localhost:3071',
     );
   });
 

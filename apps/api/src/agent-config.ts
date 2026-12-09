@@ -31,6 +31,11 @@ export interface JdExtractorMeta {
   provider: string | null;
   model: string | null;
   billingSource: UsageBillingSource;
+  /**
+   * hub 投影里这条模型的 assignment。只有装配走 hub 时才有值；
+   * 纯 env（LLM_*）装配为 null，此时没有可归属的 assignment，不上报 hub。
+   */
+  assignmentId?: string | null;
 }
 
 export interface AgentConfig {
@@ -68,6 +73,16 @@ export interface AgentConfig {
    * 记 null、billingSource 兜底 'builtin'（测试注入无 meta 的场景）。
    */
   jdExtractorMeta?: JdExtractorMeta;
+  /**
+   * JD 抽取用量的 hub 上报通道。只有「内置面 + hub 装配」时存在：
+   * 本地 usageRecorder 仍写明细，这里补的是 hub 账本所需的归属（assignment）。
+   * 缺省时静默跳过——测试注入的纯 env 装配没有 assignment，也无处归属。
+   */
+  jdUsageReport?: (input: {
+    assignmentId: string;
+    promptTokens?: number;
+    completionTokens?: number;
+  }) => Promise<void>;
   /**
    * 单轮扫描内 LLM JD 增强的整体墙钟预算（毫秒）：每条候选调用前检查，预算耗尽后
    * 剩余候选保留纯规则报告、票据照常写出。防止串行 LLM 等待把整轮 tick 拖过

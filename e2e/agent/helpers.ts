@@ -7,7 +7,7 @@
 import type { Page } from '@playwright/test';
 import { FIXTURE_RECRUITER_SESSION_TOKEN, FIXTURE_SESSION_TOKEN } from './global-setup';
 
-export const API = 'http://127.0.0.1:3101';
+export const API = 'http://127.0.0.1:3071';
 
 /** 服务端视角（`page.request.*`）带同一会话凭证 */
 export const authHeaders = { Cookie: `jobagent_session=${FIXTURE_SESSION_TOKEN}` };

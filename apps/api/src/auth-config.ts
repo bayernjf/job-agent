@@ -53,6 +53,12 @@ export interface AuthConfig {
   /** 登录成功后跳转的前端地址（报告页/落地页）；默认 '/'（同源首页） */
   afterLoginRedirectUrl: string;
   isProduction: boolean;
+  /**
+   * 会话与临时 Cookie 是否带 Secure。默认跟随 isProduction，但容器镜像里
+   * NODE_ENV 恒为 production 而本地是用 http 访问的——此时 Secure Cookie 会被
+   * 浏览器直接丢弃，登录看起来"没反应"。AUTH_COOKIE_SECURE=false 可显式关掉。
+   */
+  cookieSecure: boolean;
 }
 
 export const AUTH_DEFAULTS = {
@@ -192,5 +198,13 @@ export function loadAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig
     mountPrefix: normalizeMountPrefix(env.API_MOUNT_PREFIX),
     afterLoginRedirectUrl: trimOrEmpty(env.AUTH_AFTER_LOGIN_URL) || AUTH_DEFAULTS.afterLoginRedirectUrl,
     isProduction: env.NODE_ENV === 'production',
+    cookieSecure: parseCookieSecure(env),
   };
+}
+
+/** AUTH_COOKIE_SECURE 未设置时跟随 NODE_ENV；显式 "false"（任意大小写）才关。 */
+function parseCookieSecure(env: NodeJS.ProcessEnv): boolean {
+  const raw = (env.AUTH_COOKIE_SECURE ?? '').trim().toLowerCase();
+  if (raw === '') return env.NODE_ENV === 'production';
+  return raw !== 'false' && raw !== '0' && raw !== 'no';
 }

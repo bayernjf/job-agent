@@ -24,7 +24,7 @@ export default defineConfig({
         mode: 'standalone',
       }),
   server: {
-    port: Number(process.env.REPORT_PORT ?? 4321),
+    port: Number(process.env.REPORT_PORT ?? 3072),
     host: true,
   },
   vite: {

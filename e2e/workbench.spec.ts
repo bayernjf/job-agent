@@ -353,7 +353,7 @@ async function signIn(page: Page): Promise<void> {
 
 test.beforeAll(async ({ baseURL }) => {
   // 冷路由预热（T29）：本 spec 新增 /workbench 路由，先编译一次避免首例承担冷启动。
-  await preloadAstro(baseURL ?? 'http://127.0.0.1:4321');
+  await preloadAstro(baseURL ?? 'http://127.0.0.1:3072');
 });
 
 test.describe('job workbench — login gate', () => {

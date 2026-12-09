@@ -23,7 +23,7 @@ describe('swFetch (content script 侧 fetch 适配器)', () => {
     }));
     stubChrome(sendMessage);
 
-    const res = await swFetch('http://localhost:3000/analyze', {
+    const res = await swFetch('http://localhost:3071/analyze', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{"username":"torvalds"}',
@@ -31,7 +31,7 @@ describe('swFetch (content script 侧 fetch 适配器)', () => {
 
     expect(sendMessage).toHaveBeenCalledWith({
       type: EXT_MSG_API_REQUEST,
-      url: 'http://localhost:3000/analyze',
+      url: 'http://localhost:3071/analyze',
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{"username":"torvalds"}',
@@ -46,11 +46,11 @@ describe('swFetch (content script 侧 fetch 适配器)', () => {
     const sendMessage = vi.fn(async () => ({ ok: true, status: 200, statusText: '', bodyText: '' }));
     stubChrome(sendMessage);
 
-    await swFetch('http://localhost:3000/health');
+    await swFetch('http://localhost:3071/health');
 
     expect(sendMessage).toHaveBeenCalledWith({
       type: EXT_MSG_API_REQUEST,
-      url: 'http://localhost:3000/health',
+      url: 'http://localhost:3071/health',
       method: 'GET',
     });
   });
@@ -59,26 +59,26 @@ describe('swFetch (content script 侧 fetch 适配器)', () => {
     const sendMessage = vi.fn(async () => ({ ok: true, status: 200, statusText: '', bodyText: '' }));
     stubChrome(sendMessage);
 
-    await swFetch(new URL('http://localhost:3000/jobs/1'));
+    await swFetch(new URL('http://localhost:3071/jobs/1'));
 
     expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'http://localhost:3000/jobs/1' }),
+      expect.objectContaining({ url: 'http://localhost:3071/jobs/1' }),
     );
   });
 
   it('SW 返回 status=0 网络错误时抛 TypeError（与原生 fetch 失败一致）', async () => {
     stubChrome(vi.fn(async () => ({ ok: false, status: 0, statusText: '', bodyText: '', error: 'network error' })));
-    await expect(swFetch('http://localhost:3000/health')).rejects.toBeInstanceOf(TypeError);
+    await expect(swFetch('http://localhost:3071/health')).rejects.toBeInstanceOf(TypeError);
   });
 
   it('SW 无响应（undefined）时抛 TypeError', async () => {
     stubChrome(vi.fn(async () => undefined));
-    await expect(swFetch('http://localhost:3000/health')).rejects.toBeInstanceOf(TypeError);
+    await expect(swFetch('http://localhost:3071/health')).rejects.toBeInstanceOf(TypeError);
   });
 
   it('非 2xx 不抛错（交由调用方按 ok/status 处理）', async () => {
     stubChrome(vi.fn(async () => ({ ok: false, status: 404, statusText: 'Not Found', bodyText: '{}' })));
-    const res = await swFetch('http://localhost:3000/profiles/x/exportable');
+    const res = await swFetch('http://localhost:3071/profiles/x/exportable');
     expect(res.ok).toBe(false);
     expect(res.status).toBe(404);
   });

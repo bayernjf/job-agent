@@ -11,11 +11,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FakeLlmClient,
   LlmCoverLetterProvider,
+  LlmJdExtractionProvider,
   LlmResumePolishProvider,
   createCatalogCache,
 } from '@jobagent/llm';
 import { createStorage, type StorageContext } from '@jobagent/storage';
-import type { ResolvedModel } from '@model-hub/model-kit';
+import type { ResolvedModel } from '@bayjf/model-kit';
 import { createApp, type ApiDeps } from './index.js';
 import type { HubCatalog } from './hub-catalog.js';
 import { FakeAuthProvider } from './fake-auth.js';
@@ -779,6 +780,7 @@ describe('LLM 请求路由（BYOK 优先 → 内置回落）', () => {
       resolveBuiltin: async () => ({
         cover: new LlmCoverLetterProvider(builtinClient),
         polish: new LlmResumePolishProvider(builtinClient),
+        jd: new LlmJdExtractionProvider(builtinClient),
         model: { assignmentId: 'asn_hub', alias: 'hub' } as unknown as ResolvedModel,
       }),
       ping: async () => ({ ok: true }) as unknown as ReturnType<HubCatalog['ping']>,
@@ -858,6 +860,7 @@ describe('LLM 请求路由（BYOK 优先 → 内置回落）', () => {
       resolveBuiltin: async () => ({
         cover: new LlmCoverLetterProvider(fakeClient),
         polish: new LlmResumePolishProvider(fakeClient),
+        jd: new LlmJdExtractionProvider(fakeClient),
         model,
       }),
       ping: async () => ({ ok: true }) as unknown as ReturnType<HubCatalog['ping']>,
@@ -890,6 +893,7 @@ describe('LLM 请求路由（BYOK 优先 → 内置回落）', () => {
       resolveBuiltin: async () => ({
         cover: new LlmCoverLetterProvider(client),
         polish: new LlmResumePolishProvider(client),
+        jd: new LlmJdExtractionProvider(client),
         model,
       }),
       ping: async () => ({ ok: true }) as unknown as ReturnType<HubCatalog['ping']>,

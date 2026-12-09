@@ -746,6 +746,26 @@ async function enrichReadyIntentsWithJd(opts: {
       if (insight) {
         item.report = enhanceMatchReportWithJd(item.report, insight, profileSkills);
       }
+      // hub 账本：内置面且装配给出了 assignment 时补一条归属。与本地表并行，
+      // 本地留明细、hub 留归属；失败在 reportUsage 内部已成观察者日志，
+      // 这里再包一层只为「绝不影响票据写入」——上报坏了不能吞掉报告。
+      const assignmentId = cfg.jdExtractorMeta?.assignmentId ?? null;
+      if (assignmentId && cfg.jdUsageReport) {
+        try {
+          const tokens = usageHolder.current;
+          await cfg.jdUsageReport({
+            assignmentId,
+            ...(tokens?.promptTokens !== null && tokens?.promptTokens !== undefined
+              ? { promptTokens: tokens.promptTokens }
+              : {}),
+            ...(tokens?.completionTokens !== null && tokens?.completionTokens !== undefined
+              ? { completionTokens: tokens.completionTokens }
+              : {}),
+          });
+        } catch {
+          // 上报通道自带日志；这里只保证主链路继续。
+        }
+      }
     } catch {
       // LLM 超时/HTTP/校验失败：保持纯规则报告，不影响票据写入。
     }

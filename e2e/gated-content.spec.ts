@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { preloadAstro } from './preload.js';
 
 test.beforeAll(async () => {
-  await preloadAstro('http://127.0.0.1:4321');
+  await preloadAstro('http://127.0.0.1:3072');
 }, { timeout: 120000 });
 import {
   FIXTURE_PROFILE_ID,

@@ -273,7 +273,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 60000);
     try {
-      const res = await fetch(`http://127.0.0.1:4321${path}`, { signal: ctrl.signal });
+      const res = await fetch(`http://127.0.0.1:3072${path}`, { signal: ctrl.signal });
       await res.arrayBuffer();
     } catch {
       // ignore: non-fatal warmup; specs will surface real failures

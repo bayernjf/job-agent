@@ -34,8 +34,8 @@ export default defineConfig({
   use: {
     // Must be an IPv4 literal: `localhost` resolves to ::1 first on macOS, and the
     // webServer binds --host 127.0.0.1 only. Any other project's `astro dev` listening
-    // on [::1]:4321 then answers the suite with its own 404 page for /en/.
-    baseURL: 'http://127.0.0.1:4321',
+    // on [::1]:3072 then answers the suite with its own 404 page for /en/.
+    baseURL: 'http://127.0.0.1:3072',
     trace: 'on-first-retry',
     locale: 'en-US',
   },
@@ -49,8 +49,8 @@ export default defineConfig({
     // dev 模式即 SSR，免去每次 build；固定端口。
     // --no-toolbar：关闭 Astro Dev Toolbar，其 island inspector 会在 shadow DOM
     // 里以 <code> 渲染各 island 的 props（含全部 i18n 文案），会干扰文本定位。
-    command: 'pnpm --filter @jobagent/report dev --port 4321 --host 127.0.0.1 --no-toolbar',
-    url: 'http://127.0.0.1:4321/en/',
+    command: 'pnpm --filter @jobagent/report dev --port 3072 --host 127.0.0.1 --no-toolbar',
+    url: 'http://127.0.0.1:3072/en/',
     // 冷启动 + Vite 依赖重优化（lockfile 变更后偶发）可能超过 120s，放宽到 180s。
     timeout: 180000,
     reuseExistingServer: false,

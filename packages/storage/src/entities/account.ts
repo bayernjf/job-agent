@@ -6,12 +6,12 @@
  * 一个平台身份（platform + providerAccountId）对应一行；登录名 login 必须与
  * profiles.subject_login 一致才允许认领该画像。email 仅服务端留存、不随 API 外发。
  */
-import type { SupportedPlatform } from '@jobagent/shared';
+import { toAuthPlatform, type AuthPlatform } from '@jobagent/shared';
 
 export interface StoredAccount {
   /** 内部稳定 id：acc-<uuid> */
   id: string;
-  platform: SupportedPlatform;
+  platform: AuthPlatform;
   /** 平台侧数字用户 id（按文本存储） */
   providerAccountId: string;
   /** 平台登录名 */
@@ -35,7 +35,7 @@ export interface StoredAccount {
 
 /** OAuth 回调从平台拿到的身份资料（upsert 输入的平台部分） */
 export interface ProviderIdentity {
-  platform: SupportedPlatform;
+  platform: AuthPlatform;
   providerAccountId: string;
   login: string;
   name?: string | null;
@@ -67,7 +67,7 @@ export interface RawAccountRow {
 
 /** 非法/未知平台值兜底为 github（与既有平台字段处理保持一致的保守默认）。 */
 export function toStoredAccount(row: RawAccountRow): StoredAccount {
-  const platform: SupportedPlatform = row.platform === 'gitee' ? 'gitee' : 'github';
+  const platform: AuthPlatform = toAuthPlatform(row.platform);
   return {
     id: row.id,
     platform,
