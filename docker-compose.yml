@@ -16,9 +16,9 @@
 #                 automatically); never commit the token.
 #
 # Services:
-#   api     -> http://localhost:3000
+#   api     -> http://127.0.0.1:3071（宿主口按 bayjf ports.json 的 3070 块；容器内仍是 3000）
 #   worker  -> background analysis consumer (requires GITHUB_TOKEN)
-#   report  -> http://localhost:4321
+#   report  -> http://127.0.0.1:3072
 #   db      -> local Postgres (profile: with-pg)
 
 services:
@@ -30,7 +30,8 @@ services:
       POSTGRES_PASSWORD: jobagent
       POSTGRES_DB: jobagent
     ports:
-      - "5432:5432"
+      # 仅本地调试用（profile with-pg）；3075 是 ports.json 给本单元登记的 db 口，只绑回环。
+      - "127.0.0.1:3075:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -45,7 +46,7 @@ services:
       context: .
       target: api
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3071:3000"
     environment:
       PORT: "3000"
       DB_DRIVER: ${DB_DRIVER:-sqlite}
@@ -63,7 +64,7 @@ services:
       MODEL_HUB_PUBLIC_URL: ${MODEL_HUB_PUBLIC_URL:-http://127.0.0.1:8791}
       # 镜像里 NODE_ENV=production，但本地是 http；Secure Cookie 会被浏览器丢弃。
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
-      AUTH_CALLBACK_BASE_URL: ${AUTH_CALLBACK_BASE_URL_CONTAINER:-http://127.0.0.1:3000}
+      AUTH_CALLBACK_BASE_URL: ${AUTH_CALLBACK_BASE_URL_CONTAINER:-http://127.0.0.1:3071}
       # 镜像里 NODE_ENV=production，这两个是启动闸：缺 CRON_SECRET 或没显式声明
       # TRUST_PROXY 就直接拒绝启动。本地容器不在反代后，故 TRUST_PROXY=false。
       CRON_SECRET: ${CRON_SECRET:-}
@@ -100,18 +101,18 @@ services:
       context: .
       target: report
       args:
-        PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:13000}
+        PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://127.0.0.1:3071}
         # 端口在 astro.config.mjs 里是构建期读取的，构建时不给就会落到默认 3072，
-        # 而 ports 映射的是 4321 —— 现象是容器 Up 但连不上（连接被 reset）。
-        REPORT_PORT: "4321"
+        # 这里显式钉住 3072，与 ports 映射和父项目 ports.json 的 3070 块一致。
+        REPORT_PORT: "3072"
     ports:
-      - "4321:4321"
+      - "127.0.0.1:3072:3072"
     environment:
-      REPORT_PORT: "4321"
+      REPORT_PORT: "3072"
       DB_DRIVER: ${DB_DRIVER:-sqlite}
       DB_PATH: /app/data/job-agent.db
       DATABASE_URL: ${DATABASE_URL:-}
-      PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://localhost:13000}
+      PUBLIC_API_BASE: ${PUBLIC_API_BASE:-http://127.0.0.1:3071}
       # 登录墙跳哪个 provider：hub 是统一身份源，默认走它；想退回 GitHub 设 github。
       LOGIN_PROVIDER: ${LOGIN_PROVIDER:-model-hub}
     volumes:
