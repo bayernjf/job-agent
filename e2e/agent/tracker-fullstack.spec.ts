@@ -6,7 +6,7 @@
  * 无人验证。而 `/my` 的计数与"界面上真能标的行"是否一致，正是 item125 栽过的地方
  * （提示数了标不上的行＝对用户撒谎），所以这条不变量钉在真链路上，而不是 mock E2E 里。
  *
- * 与 `workbench-fullstack.spec.ts` 同一套夹具：真 API（3101）+ 真 SQLite + 真报告页 SSR（4322），
+ * 与 `workbench-fullstack.spec.ts` 同一套夹具：真 API（3071）+ 真 SQLite + 真报告页 SSR（3073），
  * **不 mock 任何端点**。
  */
 import { test, expect, type Page } from '@playwright/test';

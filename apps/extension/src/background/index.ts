@@ -1,7 +1,7 @@
 /**
  * MV3 service worker：跨端本地档案同步的消息处理。
  *
- * 报告页（manifest `externally_connectable` 白名单域，如产品域/localhost:4321）经
+ * 报告页（manifest `externally_connectable` 白名单域，如产品域/localhost:3072）经
  * `chrome.runtime.sendMessage(EXTENSION_ID, msg)` 请求读取/写入 canonical 本地档案；
  * background 把档案镜像到 `chrome.storage.local`（跨域权威，扩展 content script 与报告页
  * 共享），两端本域 localStorage 仅作降级缓存。

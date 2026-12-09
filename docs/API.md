@@ -1,7 +1,7 @@
 # JobAgent HTTP API 参考（M1 + P2 职位聚合 + 演示模式 + 岗位定向简历 + 企业人才检索/投递追踪 + 求职工作台）
 
 - 状态：现行（M1 + P2 + Demo Mode + Targeted Resume P-R2 + 痛点解决方案批次 2 + 账号登录/本人认领 + GitHub/Gitee 双平台 OAuth + 形态 C serverless 内部 cron + 求职 Agent 阶段 1 工作台 + 阶段 2 半自动投递）
-- 服务：`apps/api`（Hono），默认 `http://localhost:3000`
+- 服务：`apps/api`（Hono），默认 `http://localhost:3071`
 - 内容类型：请求/响应均为 `application/json`（健康检查、OAuth 302 跳转与 `/agent/intents/:id/resume|cover-letter` 的 md/html 输出除外）
 - 路径前缀：Hono 内部路由即本文档所列路径（`/analyze`、`/auth/*`…），**不带 `/api` 前缀**。形态 C 同域部署时由报告站 `pages/api/[...slug].ts` 把外部 `/api/*` 剥前缀后转发，并设 `API_MOUNT_PREFIX=/api` 让 OAuth 回调 URI/Cookie Path 带上前缀；故浏览器实际访问的是 `https://<域名>/api/analyze` 等。
 - CORS：默认 `*` 开放（不携带凭证 Cookie）；配置 `CORS_ALLOW_ORIGINS` 后回显具体 Origin 并允许凭证（跨域部署形态 B，见演示模式设计 §7.6）；形态 C 同域不涉及 CORS。允许方法为 `GET/POST/PUT/PATCH/DELETE/OPTIONS`（`/agent/preferences/:id` 用 PUT/DELETE，投递与面试用 PATCH）。

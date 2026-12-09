@@ -12,7 +12,7 @@ function fakeFetch(response: Partial<Response> | Promise<Partial<Response>>): ty
 }
 
 function req(over: Partial<ApiRequestMessage> = {}): ApiRequestMessage {
-  return { type: EXT_MSG_API_REQUEST, url: 'http://localhost:3000/health', ...over };
+  return { type: EXT_MSG_API_REQUEST, url: 'http://localhost:3071/health', ...over };
 }
 
 describe('relayApiRequest (service worker 侧代发纯函数)', () => {
@@ -20,7 +20,7 @@ describe('relayApiRequest (service worker 侧代发纯函数)', () => {
     const fetchImpl = vi.fn(fakeFetch({ ok: true, status: 200, statusText: 'OK', text: async () => '{"status":"ok"}' }));
     const out = await relayApiRequest(req(), fetchImpl);
     expect(fetchImpl).toHaveBeenCalledWith(
-      'http://localhost:3000/health',
+      'http://localhost:3071/health',
       expect.objectContaining({ method: 'GET' }),
     );
     expect(out).toMatchObject({ ok: true, status: 200, statusText: 'OK', bodyText: '{"status":"ok"}' });
@@ -31,7 +31,7 @@ describe('relayApiRequest (service worker 侧代发纯函数)', () => {
     const fetchImpl = vi.fn(fakeFetch({ ok: true, status: 200, text: async () => '{}' }));
     await relayApiRequest(
       req({
-        url: 'http://localhost:3000/analyze',
+        url: 'http://localhost:3071/analyze',
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: '{"username":"torvalds"}',
@@ -39,14 +39,14 @@ describe('relayApiRequest (service worker 侧代发纯函数)', () => {
       fetchImpl,
     );
     expect(fetchImpl).toHaveBeenCalledWith(
-      'http://localhost:3000/analyze',
+      'http://localhost:3071/analyze',
       { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"username":"torvalds"}' },
     );
   });
 
   it('非 2xx 仍回传状态码与正文（不抛错，交给调用方按 res.ok 判断）', async () => {
     const out = await relayApiRequest(
-      req({ url: 'http://localhost:3000/profiles/x/exportable' }),
+      req({ url: 'http://localhost:3071/profiles/x/exportable' }),
       fakeFetch({ ok: false, status: 404, statusText: 'Not Found', text: async () => '{"error":"not_found"}' }),
     );
     expect(out).toMatchObject({ ok: false, status: 404, bodyText: '{"error":"not_found"}' });
@@ -63,7 +63,7 @@ describe('relayApiRequest (service worker 侧代发纯函数)', () => {
   });
 
   it('拒绝 http(s) 以外的协议', async () => {
-    const out = await relayApiRequest(req({ url: 'ftp://localhost:3000/x' }));
+    const out = await relayApiRequest(req({ url: 'ftp://localhost:3071/x' }));
     expect(out).toMatchObject({ status: 0, error: 'unsupported scheme' });
   });
 

@@ -78,12 +78,12 @@ describe('resolveEvidenceLinks', () => {
 
 describe('resolveReportBase', () => {
   it('prefers a non-empty override and strips trailing slashes', () => {
-    expect(resolveReportBase('http://localhost:3000', 'http://localhost:4321/')).toBe('http://localhost:4321');
-    expect(resolveReportBase('http://localhost:3000', '  ')).toBe('http://localhost:3000');
+    expect(resolveReportBase('http://localhost:3071', 'http://localhost:3072/')).toBe('http://localhost:3072');
+    expect(resolveReportBase('http://localhost:3071', '  ')).toBe('http://localhost:3071');
   });
 
   it('falls back to the apiBase origin for same-origin production deploys', () => {
-    expect(resolveReportBase('http://localhost:3000/', null)).toBe('http://localhost:3000');
+    expect(resolveReportBase('http://localhost:3071/', null)).toBe('http://localhost:3071');
     expect(resolveReportBase('https://app.jobagent.example/api', undefined)).toBe('https://app.jobagent.example');
   });
 
@@ -94,8 +94,8 @@ describe('resolveReportBase', () => {
 
 describe('resumeDeepLink', () => {
   it('builds a localized report deep link with resumeJob query and encoded ids', () => {
-    expect(resumeDeepLink('http://localhost:4321', 'zh-CN', 'p 1', 'job/42?')).toBe(
-      'http://localhost:4321/zh-CN/report/p%201?resumeJob=job%2F42%3F',
+    expect(resumeDeepLink('http://localhost:3072', 'zh-CN', 'p 1', 'job/42?')).toBe(
+      'http://localhost:3072/zh-CN/report/p%201?resumeJob=job%2F42%3F',
     );
     expect(resumeDeepLink('https://app.example', 'en', 'p1', 'j1')).toBe(
       'https://app.example/en/report/p1?resumeJob=j1',
@@ -103,7 +103,7 @@ describe('resumeDeepLink', () => {
   });
 
   it('never carries a demo/session marker', () => {
-    const link = resumeDeepLink('http://localhost:4321', 'zh-CN', 'p1', 'j1');
+    const link = resumeDeepLink('http://localhost:3072', 'zh-CN', 'p1', 'j1');
     expect(link).not.toMatch(/demo|session|cookie/i);
   });
 });

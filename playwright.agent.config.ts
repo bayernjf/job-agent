@@ -14,11 +14,11 @@ import agentGlobalSetup from './e2e/agent/global-setup.ts';
  *
  * 确定性（仓库硬要求：测试默认零网络）：
  * - 夹具岗位由 `e2e/agent/global-setup.ts` 直接写库，**不做 `jobs sync`**，档位/条数可预期；
- * - 会话 token 固定，API 走本地 3101、报告页走本地 4322，两者共用同一个夹具 DB。
+ * - 会话 token 固定，API 走本地 3071、报告页走本地 3073，两者共用同一个夹具 DB。
  */
 const TMP_DIR = resolve(process.cwd(), 'e2e', '.tmp-agent');
-const API = 'http://127.0.0.1:3101';
-const REPORT = 'http://127.0.0.1:4322';
+const API = 'http://127.0.0.1:3071';
+const REPORT = 'http://127.0.0.1:3073';
 const RUN_ID = `${process.pid}-${Date.now()}`;
 
 // 与 e2e/agent/global-setup.ts 的 AGENT_DB 保持**同一固定路径**（确定性硬要求）：
@@ -80,8 +80,8 @@ export default defineConfig({
       env: {
         DB_DRIVER: 'sqlite',
         DB_PATH: AGENT_DB,
-        PORT: '3101',
-        // 报告页是 127.0.0.1:4322，跨端口带 Cookie 需要回显具体 Origin + 允许凭证
+        PORT: '3071',
+        // 报告页是 127.0.0.1:3073，跨端口带 Cookie 需要回显具体 Origin + 允许凭证
         CORS_ALLOW_ORIGINS: REPORT,
       },
       stdout: 'pipe',
@@ -89,7 +89,7 @@ export default defineConfig({
     },
     {
       // 报告页 dev（SSR 直读同一个夹具 DB；island 经 PUBLIC_API_BASE 打上面那个 API）
-      command: 'pnpm --filter @jobagent/report dev --port 4322 --host 127.0.0.1 --no-toolbar',
+      command: 'pnpm --filter @jobagent/report dev --port 3073 --host 127.0.0.1 --no-toolbar',
       url: `${REPORT}/en/`,
       timeout: 120_000,
       reuseExistingServer: false,

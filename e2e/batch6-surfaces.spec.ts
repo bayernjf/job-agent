@@ -63,13 +63,13 @@ async function mockBuild(page: Page): Promise<void> {
 
 async function seedSession(page: Page, token: string): Promise<void> {
   await page.context().addCookies([
-    { name: 'jobagent_session', value: token, url: 'http://127.0.0.1:4321' },
+    { name: 'jobagent_session', value: token, url: 'http://127.0.0.1:3072' },
   ]);
 }
 
 test.describe('/my (T17 surface)', () => {
   test.beforeAll(async () => {
-    await preloadAstro('http://127.0.0.1:4321');
+    await preloadAstro('http://127.0.0.1:3072');
   }, { timeout: 120000 });
 
   test('anonymous visitor sees the login gate', async ({ page }) => {

@@ -2,7 +2,7 @@
  * 简历声明核验（决策 #23 批次 2）—— 真全栈 E2E。
  *
  * 组件有 jsdom 表面测试、HTTP 有真 SQLite 集成测试，这条补的是两者之间的缝：
- * 真 Chromium → 真报告页 SSR/React island → 真 API（3101）→ 真 SQLite，验证
+ * 真 Chromium → 真报告页 SSR/React island → 真 API（3071）→ 真 SQLite，验证
  * "贴声明 → 后端判定 → 徽章/证据链接渲染 → 撤回落库"在真链路上走得通，也验证
  * 未登录访客根本看不到这个表面（401 fail-closed 收起）。
  *

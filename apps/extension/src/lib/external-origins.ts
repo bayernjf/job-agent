@@ -26,7 +26,7 @@ const RELEASE: boolean = typeof EXTENSION_RELEASE === 'boolean' ? EXTENSION_RELE
 export const ALLOWED_EXTERNAL_ORIGINS: ReadonlySet<string> = new Set(
   RELEASE
     ? [SITE_ORIGIN]
-    : ['http://localhost:4321', 'http://127.0.0.1:4321', SITE_ORIGIN],
+    : ['http://localhost:3072', 'http://127.0.0.1:3072', SITE_ORIGIN],
 );
 
 /** S8：允许 relay 代发的目标 host（dev：localhost/127.0.0.1 任意端口 + 生产 API host；release 仅生产 host）。 */

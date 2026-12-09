@@ -31,7 +31,7 @@ const DEFAULT_BASE =
     ? EXTENSION_API_BASE
     : typeof EXTENSION_RELEASE === 'boolean' && EXTENSION_RELEASE
       ? 'https://app.job-agent.bayjf.com/api'
-      : 'http://localhost:3000';
+      : 'http://localhost:3071';
 
 /**
  * 扩展可选的分析平台（与在线 API POST /analyze 的 platform 枚举对齐）：

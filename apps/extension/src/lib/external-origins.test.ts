@@ -9,8 +9,8 @@ import {
 describe('external-origins（S7/S8 可信源白名单）', () => {
   it('S7：外部消息只接受白名单 origin（报告页域 + 本地 4321 报告页源）', () => {
     expect(isAllowedExternalOrigin({ origin: 'https://app.job-agent.bayjf.com' })).toBe(true);
-    expect(isAllowedExternalOrigin({ origin: 'http://localhost:4321' })).toBe(true);
-    expect(isAllowedExternalOrigin({ origin: 'http://127.0.0.1:4321' })).toBe(true);
+    expect(isAllowedExternalOrigin({ origin: 'http://localhost:3072' })).toBe(true);
+    expect(isAllowedExternalOrigin({ origin: 'http://127.0.0.1:3072' })).toBe(true);
     expect(isAllowedExternalOrigin({ origin: 'https://evil.example.com' })).toBe(false);
     // 同源域名不同端口不算白名单（manifest 只授权 4321）
     expect(isAllowedExternalOrigin({ origin: 'http://localhost:9999' })).toBe(false);
@@ -34,9 +34,9 @@ describe('external-origins（S7/S8 可信源白名单）', () => {
     expect(isAllowedRelayHost('app.job-agent.bayjf.com.evil.io')).toBe(false);
   });
 
-  it('S7：白名单与 manifest externally_connectable 同口径（localhost:4321 报告页源）', () => {
-    expect(ALLOWED_EXTERNAL_ORIGINS.has('http://localhost:4321')).toBe(true);
-    expect(ALLOWED_EXTERNAL_ORIGINS.has('http://127.0.0.1:4321')).toBe(true);
+  it('S7：白名单与 manifest externally_connectable 同口径（localhost:3072 报告页源）', () => {
+    expect(ALLOWED_EXTERNAL_ORIGINS.has('http://localhost:3072')).toBe(true);
+    expect(ALLOWED_EXTERNAL_ORIGINS.has('http://127.0.0.1:3072')).toBe(true);
     expect(ALLOWED_EXTERNAL_ORIGINS.has('https://app.job-agent.bayjf.com')).toBe(true);
   });
 });

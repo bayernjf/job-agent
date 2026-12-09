@@ -47,12 +47,12 @@ pnpm install                  # pnpm workspaces，不用 npm/yarn
 cp .env.example .env          # 环境变量权威模板（含注释与默认值）
 pnpm -r build                 # api 的 dev 与 worker 的 start 都跑 dist/，先构建一次
 pnpm migrate:up               # 建表（目标库优先级 --db > DB_PATH > data/job-agent.db）
-pnpm --filter @jobagent/api dev         # API :3000
+pnpm --filter @jobagent/api dev         # API :3071
 pnpm --filter @jobagent/worker start    # 分析任务消费者
-pnpm --filter @jobagent/report dev      # 报告页/工作台 :4321
+pnpm --filter @jobagent/report dev      # 报告页/工作台 :3072
 ```
 
-打开 <http://localhost:4321> 输入一个 GitHub 用户名即可。要一条命令拉起服务：
+打开 <http://localhost:3072> 输入一个 GitHub 用户名即可。要一条命令拉起服务：
 
 ```bash
 docker compose up -d                      # api / worker / report（SQLite）
