@@ -78,7 +78,7 @@ test.describe('/my (T17 surface)', () => {
     // 登录链接带 /zh-CN/my 的 return_to 深链
     await expect(page.getByTestId('my-gate').getByRole('link', { name: /登录/ })).toHaveAttribute(
       'href',
-      /\/auth\/github\/login\?return_to=%2Fzh-CN%2Fmy$/,
+      /\/auth\/model-hub\/login\?return_to=%2Fzh-CN%2Fmy$/,
     );
   });
 

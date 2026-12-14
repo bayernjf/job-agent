@@ -134,7 +134,7 @@ test.describe('my interviews — login gate', () => {
     const loginButton = gate.getByRole('link', { name: /sign in/i }).first();
     await expect(loginButton).toBeVisible();
     const href = await loginButton.getAttribute('href');
-    expect(href).toContain('/auth/github/login');
+    expect(href).toContain('/auth/model-hub/login');
     expect(href).toContain('return_to=%2Fen%2Fmy');
   });
 });
