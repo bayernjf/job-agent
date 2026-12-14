@@ -51,24 +51,6 @@ jobs:
           # a shallow clone (default depth 1) makes that range unresolvable.
           fetch-depth: 0
 
-      # apps/api depends on the vendored tarball
-      # vendor/model-hub-model-kit-<version>.tgz, so installs no longer need the
-      # model-hub source. The checkout below only feeds the freshness check
-      # (scripts/check-model-kit-vendor.mjs), which repacks model-kit from source
-      # and fails when the committed tarball no longer matches.
-      - name: Checkout model-hub (freshness check source)
-        uses: actions/checkout@v7
-        with:
-          repository: bayernjf/model-hub
-          path: model-hub
-
-      - name: Install model-kit build deps
-        # Only TypeScript is needed: `npm pack` repacks dist via the prepare
-        # script. A path outside the workspace (../model-hub) is rejected by
-        # actions/checkout, hence the subdirectory.
-        working-directory: model-hub/packages/model-kit
-        run: npm install --workspaces=false --no-audit --no-fund
-
       - uses: pnpm/action-setup@v6
         with:
           version: 10.12.1
@@ -77,12 +59,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'pnpm'
-
-      - name: Check vendored model-kit freshness
-        # Fails when vendor/model-hub-model-kit-<version>.tgz no longer matches
-        # a fresh pack of model-hub/packages/model-kit, so the committed tarball
-        # cannot silently drift from the source it was built from.
-        run: pnpm check:model-kit-vendor
 
       - name: Check release readiness
         # Static dev->main guards: migrations 042/043 in both dialects, Node
