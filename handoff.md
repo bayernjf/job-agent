@@ -12,7 +12,7 @@
 | JA-02 | 真人投递一轮 | blocked | p1 | owner | 重新生成新票据再投（旧票据已出 7 天新鲜窗） | `handoff.md` | 2026-11-19 |
 | JA-03 | 生产告警 webhook | blocked | p1 | owner | 任一企业微信 / 飞书 / Slack 机器人地址 | `handoff.md` | 2026-11-19 |
 | JA-04 | 5 份脱敏简历 | blocked | p1 | owner | 放仓库外目录并告知路径；B1-a 抽净率 97.9% 已验证 | `handoff.md` | 2026-11-19 |
-| JA-06 | CI `check:model-kit-vendor` 常红（model-kit 包名半迁移） | open | p2 | self | `apps/api/package.json:32` 仍是 `"@bayjf/model-kit": "^0.5.1"`，`scripts/check-model-kit-vendor.mjs` 却要求声明 `"@model-hub/model-kit"` + `file:../../vendor/model-hub-model-kit-<version>.tgz`，CI 直接 fail。二选一：(a) 正解——统一到 `@model-hub/model-kit`，重打包 `vendor/*.tgz` 并同步 `pnpm-lock.yaml`（中风险，动安装链路）；(b) 降级——脚本放宽为同时接受两个包名 | `gh run 47854766253`（2026-12-07 已红）、`gh run 48213169555`（2026-12-09 同一步红） | 2026-12-09 |
+| JA-06 | CI `check:model-kit-vendor` 常红（model-kit 包名半迁移） | done | p2 | self | 已退役 vendor 链路：`apps/api` 改用 registry `@bayjf/model-kit@^0.5.1`，删除 `scripts/check-model-kit-vendor.mjs`、`vendor/model-hub-model-kit-0.4.0.tgz`，CI 去掉 model-hub checkout / npm pack / freshness 步骤，Dockerfile 去掉 `COPY vendor/`，README/部署注释同步；`check:release-readiness` 仍拦截 model-hub 源码依赖 | `gh run 48383090654` / `48383257486`（修复前红）；本地 `pnpm check:release-readiness` | 2026-12-14 |
 | JA-05 | 备份成功路径验证 | blocked | p2 | owner | 11-28 定时运行再次失败（marker 在，exit 1 / 4 次尝试）；11-22 手动 6543 全量 dump + restore 校验成功，待 owner 选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串 | `~/000mycodes-backups/job-agent` + `handoff.md` 11-22/12-01 | 2026-12-01 |
 <!-- /tier:todos -->
 
