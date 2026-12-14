@@ -38,11 +38,8 @@
 
 ```bash
 nvm use                       # Node 版本以 .nvmrc 为准（当前 24.22.2）
-# apps/api 依赖 vendor/model-hub-model-kit-<version>.tgz（@model-hub/model-kit
-# 的 dist 构建产物，已入库），无需再克隆 model-hub。升级 model-kit 时在
-# model-hub 仓 `npm pack --pack-destination <本仓>/vendor`，再同步
-# apps/api/package.json 与 pnpm-lock.yaml；本地有 model-hub/ 时可用
-# `pnpm check:model-kit-vendor` 校验仓内 tgz 是否与源码一致。
+# apps/api 依赖 registry 上的 @bayjf/model-kit（^0.5.1），无需克隆 model-hub，
+# 也没有仓内 vendor tarball。升级时只改 apps/api/package.json 并同步 lockfile。
 pnpm install                  # pnpm workspaces，不用 npm/yarn
 cp .env.example .env          # 环境变量权威模板（含注释与默认值）
 pnpm -r build                 # api 的 dev 与 worker 的 start 都跑 dist/，先构建一次

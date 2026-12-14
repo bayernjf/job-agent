@@ -12,8 +12,8 @@
  *    mismatch a hard install failure).
  * 3. The hard-required production env vars are documented in .env.example and
  *    in the handoff §5 table, so a deploy cannot silently miss one.
- * 4. No workspace package depends on the model-hub source tree; model-kit must
- *    stay a committed vendor tarball because Vercel clones this repo alone.
+ * 4. No workspace package depends on the model-hub source tree; model-kit
+ *    resolves from the registry because Vercel clones this repo alone.
  *
  * Usage: node scripts/check-release-readiness.mjs [root]
  */
@@ -168,7 +168,7 @@ for (const manifestPath of manifests) {
       if (pointsAtSource && !spec.includes('/vendor/')) {
         problems.push(
           `${relPath} ${section}["${dep}"] depends on model-hub source "${spec}"; ` +
-            'commit a vendor tarball instead (Vercel clones this repo alone)',
+            'depend on the published @bayjf/model-kit package instead (Vercel clones this repo alone)',
         );
       }
     }

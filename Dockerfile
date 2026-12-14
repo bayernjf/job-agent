@@ -27,10 +27,6 @@ WORKDIR /app
 # ---- Install all workspace dependencies ----
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# apps/api depends on the committed tarball vendor/model-hub-model-kit-<ver>.tgz
-# (see pnpm-lock.yaml). It must be present before `pnpm install --frozen-lockfile`
-# resolves the file: dependency; no model-hub checkout is needed for the build.
-COPY vendor/ vendor/
 COPY packages/shared/package.json packages/shared/
 COPY packages/storage/package.json packages/storage/
 COPY packages/github-source/package.json packages/github-source/
