@@ -198,7 +198,7 @@ docker compose up -d             # Docker 运行时 smoke（SQLite；--profile w
 
 ## Git 工作流
 
-Git 分支、提交、PR 与合并规则统一遵循 `../bayjf/docs/GIT-CONVENTION.md`（远程兜底 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)）；本仓操作细节见 [PULL_REQUEST_WORKFLOW.md](PULL_REQUEST_WORKFLOW.md)（冲突时以 GIT-CONVENTION 为准）。
+Git 分支、提交、PR 与合并规则统一遵循 `../bayjf/docs/GIT-CONVENTION.md`（远程兜底 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)）；交付与发布流程见该文档 §9。
 
 - **写任何「已 push / 未 push / 已合入 main」的结论前必须先 `git fetch` 再实查**（`git rev-parse origin/dev`、`git rev-list --count origin/main..dev`、`gh pr list`）：用户会在 agent 作业期间并行 push 与合并 PR，同一批工作内该声明可在几十分钟内失效三次。**handoff 里不再写 push/合并态断言**——`pr-helper-by-bayernjf` 自动化会在 push 后约 5 分钟内自动建并合 `dev → main` PR，断言写完即过期；只写 **hash、PR 号与查询命令**，让下一位实查。
 
