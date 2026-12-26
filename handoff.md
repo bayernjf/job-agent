@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；详细背景见下方原有章节。完成一项改 `[x]`，并在“最近变更 / Recently shipped”留证据。
-> 最近同步：2026-12-09
+> 最近同步：2026-12-24
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -29,6 +29,8 @@
 
 > 2026-12-03 blocker 分层：`JA-01` CWS 上架 / `JA-02` 真人投递 / `JA-03` 生产告警 / `JA-04` 5 份脱敏简历 = `prod`（对外验证/发布）；`JA-05` 备份成功路径 = `local`（本地数据安全）。本地产品已在线，五项均不挡本机核心使用。
 
+> 2026-12-24 **T1-13 下一步（记录，待验证期结束）**：按 `bayjf/docs/tier1/handoff.md`，验证期至 2026-12-25 前后；之后先做**本地 dog food**（本地已在线，不当对外发布）。owner 待拍板：`JA-05` 备份成功路径选 (a) 会话串切 6543 或 (b) chunked 换 6543 连接串；`JA-01`–`JA-04` 为 owner 外部动作，不挡本地使用。
+
 JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端同步；最近一次有效备份 11-22，11-28 定时运行仍失败）。
 
 > 本文件只保留「项目当前状态 + 活跃任务 + 最近变更 + 文档索引」，是接手（人或 AI agent）的第一入口；**只写状态与结论，明细一律放进对应文档并在此给链接，不在本文件展开**。
@@ -42,8 +44,7 @@ JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端�
 - [AGENTS.md](AGENTS.md) — AI coding agent 工程约定单一事实源（CLAUDE.md 仅引用它）
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 本地开发 / 测试 / 提交 / PR 统一要求
 - [MIGRATION_CONVENTION.md](MIGRATION_CONVENTION.md) — 数据库迁移命名/文件头/幂等/回滚规范
-- [git-commit-message.md](git-commit-message.md) — 英文原子 Conventional Commits 规范
-- [PULL_REQUEST_WORKFLOW.md](PULL_REQUEST_WORKFLOW.md) — 分支职责、PR 评审与合并流程
+- [GIT-CONVENTION](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md) — 全仓 Git 与 commit 规范（远程兜底 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)）
 - [docs/产品构想-以GitHub为桥梁的招聘系统.md](docs/产品构想-以GitHub为桥梁的招聘系统.md) — 原始构想：定位、市场、B/C 双向闭环（历史）
 - [docs/讨论记录-01-切入口与MVP收敛-20260910.md](docs/讨论记录-01-切入口与MVP收敛-20260910.md) — 切入口、护城河、L0–L4 分层、MVP 收敛过程（历史）
 - [docs/讨论记录-02-投递功能与竞品分析-20260911.md](docs/讨论记录-02-投递功能与竞品分析-20260911.md) — 投递功能方向、Jobright 深度竞品分析、四种技术路径对比、职位聚合/Chrome 扩展可行性、3 项待决策（历史）
@@ -229,9 +230,9 @@ JobAgent 当前状态，截至 2026-11-22（2026-12-01 复核：`dev` 与远端�
 
 - **2026-10-03 历史重写（一次性，安全处置）**：真实 Agnes API key 曾经 `packages/llm/src/encryption.test.ts` 进入 public 历史（commit `c9c9c73`〔原 `191d747`〕，gitleaks 事件，见 item106）。已用 `git filter-repo --replace-text`（`真实key`→`sk-revoked-20261003` 占位）重写**全仓 910 个提交**——已验证全部提交 tree 语义不变、仅 commit hash 变化（唯一内容变化＝泄露提交的 tree）；随后 force push `dev`（`b8568f1`）/`main`（`fa79ea62`）。**本文件全部旧 hash 引用已批量替换为新值**；其他 clone（含 macOS 机器）需 `git fetch && git reset --hard origin/<branch>` 对齐；重写前完整备份在 `C:\000mycodes\job-agent-mirror-backup-20261003.bak`（确认无误后可删）；GitHub 侧旧 commit 若仍被 fork/release/缓存引用可能短暂可见，不保证立即清除；**用户决定不吊销原 Agnes key（2026-10-03），泄露前已克隆的副本仍可能持有原 key**。
 
-- 当前工作分支：`dev`（track `origin/dev`）；分支策略：日常改动直接在 `dev` 提交，`main` 仍需 PR（细节见 [PULL_REQUEST_WORKFLOW.md](PULL_REQUEST_WORKFLOW.md)）。
+- 当前工作分支：`dev`（track `origin/dev`）；分支策略：日常改动直接在 `dev` 提交，`main` 仍需 PR（细节见 [GIT-CONVENTION](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md) §9）。
 
-- **同步态不在此记录**：本文件不再写 push/合并态断言——`pr-helper-by-bayernjf` 自动化会在 push 后约 5 分钟内自动建并合 `dev → main` PR，任何断言写完即过期；要当前态请 `git fetch` 后实查 `git rev-list --count origin/dev..dev` 与 `gh pr list`（见 [PULL_REQUEST_WORKFLOW.md](PULL_REQUEST_WORKFLOW.md) 末注）。
+- **同步态不在此记录**：本文件不再写 push/合并态断言——`pr-helper-by-bayernjf` 自动化会在 push 后约 5 分钟内自动建并合 `dev → main` PR，任何断言写完即过期；要当前态请 `git fetch` 后实查 `git rev-list --count origin/dev..dev` 与 `gh pr list`。
   **最新交付态基线**：`bash tools/preflight.sh` 五阶段全绿（2026-10-07 A 组后仍全绿：typecheck / check-migrations 0 warning〔31 对〕 / 全仓单测〔storage 232、api 298〕 / build / audit 0 漏洞〔sharp 已钉 0.35.5〕）；（typecheck / check-migrations 0 warning / 全仓单测 / build / audit 0 漏洞），逐批历史数字（item56/57 等）见 [docs/handoff-archive-2026-10-01.md](docs/handoff-archive-2026-10-01.md) §3。**仍有效的本机约束**：形态 C 本地预演（node standalone 同域跑 `/` 与 `/api/*`）必须显式 `DB_AUTO_MIGRATE=false`，否则产物内 storage 会把迁移目录解析到不存在的 `apps/report/db/migrations/sqlite`、首个 `/api/*` 请求即 ENOENT；本机默认 shell Node 不固定（实测 v20/v22 都出现过），跑 native addon 与 standalone 前先 `fnm use 24.0.0`，必要时 `pnpm rebuild -r better-sqlite3`；迁移 CLI 目标库按 `--db`/位置参数 > `DB_PATH` > 仓库根解析且每次打印来源（item55 已修）；本机访问 GitHub 直连不稳，代理 `127.0.0.1:7897`。真实 OAuth/token 凭证只在 gitignored `.env`，`data/`、`.vercel/`、`dist/`、`test-results/`、`apps/extension/release/` 未跟踪，均不入库。
 
 - **历史同步态**（各批次 commit 链与 PR 并入路径）已归档：item30–36 与 2026-09-20 同步态见 [docs/handoff-archive-2026-09-20.md](docs/handoff-archive-2026-09-20.md)；item28/29 见 [docs/handoff-archive-2026-09-19.md](docs/handoff-archive-2026-09-19.md)；2026-09-14 ~ 2026-09-18 见 [docs/handoff-archive-2026-09-18.md](docs/handoff-archive-2026-09-18.md)；item37–91 与 2026-09-27 及更早变更见 [docs/handoff-archive-2026-10-01.md](docs/handoff-archive-2026-10-01.md)。

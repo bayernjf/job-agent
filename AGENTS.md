@@ -188,19 +188,7 @@ docker compose up -d             # Docker 运行时 smoke（SQLite；--profile w
 
 ## Commit Message 规范
 
-完整规则以 [git-commit-message.md](git-commit-message.md) 为准，要点：
-
-```text
-<type>(<scope>): <imperative English summary>
-
-<English body explaining the purpose>
-```
-
-- type：`feat` / `fix` / `refactor` / `chore` / `docs` / `test` / `style` / `perf`
-- scope 建议：`analyzer` / `github` / `api` / `worker` / `cli` / `report` / `db` / `docs` / `build`
-- subject 为英文祈使句、≤50 字符；每个 commit 必须有简短英文 body 说明目的。
-- **原子提交**：一个 commit 只做一件事；文档/配置/测试/功能/修复互不混提。
-- 保留作者为用户本人，**不添加 AI co-author**；用户未明确要求时不 push。
+完整规则见 `../bayjf/docs/GIT-CONVENTION.md` §2（远程兜底 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)）；本仓 scope 建议：`analyzer` / `github` / `api` / `worker` / `cli` / `report` / `db` / `docs` / `build`。
 
 ### GitHub 内容语言
 
@@ -210,46 +198,9 @@ docker compose up -d             # Docker 运行时 smoke（SQLite；--profile w
 
 ## Git 工作流
 
-涉及提交、push、PR、合并、Actions、发布或分支同步时，必须先读并严格执行 [PULL_REQUEST_WORKFLOW.md](PULL_REQUEST_WORKFLOW.md)。本节只定义通用约定。
+Git 分支、提交、PR 与合并规则统一遵循 `../bayjf/docs/GIT-CONVENTION.md`（远程兜底 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)）；交付与发布流程见该文档 §9。
 
-### 分支职责
-
-| 分支 | 用途 |
-| --- | --- |
-| `main` | 稳定版本，**只能经 PR 合并**（禁止直接提交） |
-| `dev` | 日常开发集成分支：**日常改动直接在此提交并 push**（2026-09-10 起，单人开发不做强制分支） |
-| `feature/<描述>`、`fix/<描述>`、`chore/<描述>` | **可选**：需要独立 review / 长生命周期 / 实验性改动时才开，合入后删除 |
-
-- **默认直接在 `dev` 上作业**：提交前 `fetch` + `pull --rebase`，本地三件套通过后再 push。
-- `main` 例外：**永远不在 `main` 上直接提交**，只能由 `dev → main` 的真实 PR 合入。
-- 需要临时分支时，从最新 `dev` 切出；合并后删除本地与远端临时分支（squash 合并后需 `git branch -D`）。
-- 操作任何分支前先 `fetch` 并 `pull --rebase`；工作区不干净时先保护现有改动，不丢弃用户修改。
 - **写任何「已 push / 未 push / 已合入 main」的结论前必须先 `git fetch` 再实查**（`git rev-parse origin/dev`、`git rev-list --count origin/main..dev`、`gh pr list`）：用户会在 agent 作业期间并行 push 与合并 PR，同一批工作内该声明可在几十分钟内失效三次。**handoff 里不再写 push/合并态断言**——`pr-helper-by-bayernjf` 自动化会在 push 后约 5 分钟内自动建并合 `dev → main` PR，断言写完即过期；只写 **hash、PR 号与查询命令**，让下一位实查。
-- rebase/merge/pull 冲突时**立即停止并列出冲突文件，不自动解决**；不对共享分支 force push。
-- 不擅自提交/push/PR/合并，只有用户明确要求时才执行。
-
-### PR 描述模板
-
-```markdown
-## Summary
-- ...
-
-## Scope
-- [ ] Analyzer core
-- [ ] GitHub source
-- [ ] API / Worker
-- [ ] Report UI
-- [ ] Database / migration
-- [ ] Tests
-- [ ] Documentation
-
-## Validation
-- [ ] `pnpm -r typecheck`
-- [ ] `pnpm -r build`
-- [ ] `pnpm -r test`
-- [ ] `bash tools/check-migrations.sh`
-- [ ] `git diff --check`
-```
 
 ## 安全与秘密
 
