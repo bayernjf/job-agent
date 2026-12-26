@@ -37,7 +37,7 @@
 | 想知道「所有还没做的事」怎么排先后（L1 就差你一次动作 / L2 待拍板 / L3 触发部分满足 / L4 外部未到 / 永久边界） | [待推进路线图-20261009.md](待推进路线图-20261009.md)（排序视图；实施进度以 handoff 为准） |
 | 接手写代码 / 了解工程硬约束 | [../AGENTS.md](../AGENTS.md) + [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 | 新增 / 修改数据库结构 | [../MIGRATION_CONVENTION.md](../MIGRATION_CONVENTION.md) |
-| 写提交信息 / 走分支与 PR 流程 | [GIT-CONVENTION](../../bayjf/docs/GIT-CONVENTION.md)（§2 提交、§9 交付与发布） |
+| 写提交信息 / 走分支与 PR 流程 | [GIT-CONVENTION](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)（§2 提交、§9 交付与发布） |
 | 处理 CI 密钥扫描（gitleaks）误报 / 增删 allowlist | [../AGENTS.md](../AGENTS.md)（工程化门禁）+ [../.gitleaks.toml](../.gitleaks.toml) |
 | 部署 / 上线（形态 A/B 反代、生产 env、自动迁移、jobs/demo/auth 定时任务、上线 smoke） | [deployment-runbook-20260920.md](deployment-runbook-20260920.md) ★（形态 C 与 demo 配额已决策，**生产已上线 2026-09-30**；B4 备份已自动化 2026-11-09（LaunchAgent 周日 03:00 + `job_postings` 分块导出），Supabase 口令轮换仍待本人操作，见 handoff 当前状态；cron/轮询通道已实查确认生效 2026-10-02） |
 | 分析任务排队太久 / 想知道生产里是谁在按分钟叫醒 `process-job` | [design-cron-scheduler-20261006.md](design-cron-scheduler-20261006.md) ★（**决策 #24 已落地 2026-10-06**：GitHub Actions `schedule` 实测连续数小时不触发，已改由已在用的 Cloudflare 账号跑 Worker Cron `*/5`，最坏等待 ≤5 分钟） |
