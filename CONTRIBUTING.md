@@ -43,7 +43,7 @@ pnpm --filter <pkg> test  # 只跑某个包的测试
 
 ## 6. 提交信息
 
-遵循 [git-commit-message.md](git-commit-message.md)：英文 `<type>(<scope>): <imperative summary>` + 简短英文 body，原子提交，一个 commit 只做一件事；**不添加 AI co-author**；未明确要求不 push。
+遵循 [GIT-CONVENTION](../bayjf/docs/GIT-CONVENTION.md)：英文 `<type>(<scope>): <imperative summary>` + 简短英文 body，原子提交，一个 commit 只做一件事；作者保持用户本人、**不添加 AI co-author**；`dev` 可直接 commit/push。
 
 写入 GitHub 的内容（Issue/PR 标题与描述、comment、review、merge/release/Action 名称）一律英文；本地中文文档与面向用户的中文文案不受限。
 
